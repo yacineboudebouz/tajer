@@ -1,0 +1,164 @@
+import 'dart:io';
+
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:intl/intl.dart';
+import 'package:path/path.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+import '../data/models/app_settings.dart';
+import '../data/models/sale.dart';
+import '../data/models/sale_item.dart';
+
+/// Localized labels used by the generated receipt.
+class ReceiptLabels {
+  final String saleTitle;
+  final String total;
+  final String received;
+  final String change;
+
+  const ReceiptLabels({
+    required this.saleTitle,
+    required this.total,
+    required this.received,
+    required this.change,
+  });
+}
+
+/// Builds a thermal-style PDF receipt (80mm roll, height fits the content)
+/// from a completed [Sale] and the shop information in [AppSettings].
+///
+/// Uses a bundled Arabic-capable font (Almarai) so the receipt renders in all
+/// supported languages, including RTL Arabic.
+class ReceiptService {
+  static pw.Font? _baseFont;
+  static pw.Font? _boldFont;
+
+  Future<String> generateReceipt(
+    Sale sale,
+    AppSettings settings,
+    ReceiptLabels labels, {
+    bool isRtl = false,
+  }) async {
+    await _ensureFonts();
+    final currency = settings.currencySymbol;
+    String money(double v) => '$currency ${v.toStringAsFixed(2)}';
+    final date = DateFormat('yyyy-MM-dd HH:mm').format(sale.createdAt);
+    final header = settings.shopName.isNotEmpty ? settings.shopName : 'Sell Scan';
+    final saleLine = '${labels.saleTitle} #${sale.saleNumber}';
+
+    final theme = pw.ThemeData.withFont(base: _baseFont!, bold: _boldFont!);
+    final doc = pw.Document();
+    doc.addPage(
+      pw.Page(
+        pageFormat: PdfPageFormat.roll80,
+        theme: theme,
+        textDirection: isRtl ? pw.TextDirection.rtl : pw.TextDirection.ltr,
+        build: (context) => pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.start,
+          children: [
+            pw.Center(
+              child: pw.Text(
+                header,
+                style: pw.TextStyle(
+                  fontSize: 16,
+                  fontWeight: pw.FontWeight.bold,
+                ),
+              ),
+            ),
+            if (settings.shopAddress.isNotEmpty)
+              pw.Center(
+                child: pw.Text(
+                  settings.shopAddress,
+                  style: const pw.TextStyle(fontSize: 9),
+                ),
+              ),
+            if (settings.shopPhone.isNotEmpty)
+              pw.Center(
+                child: pw.Text(
+                  settings.shopPhone,
+                  style: const pw.TextStyle(fontSize: 9),
+                ),
+              ),
+            pw.SizedBox(height: 8),
+            pw.Divider(),
+            pw.Text(saleLine, style: const pw.TextStyle(fontSize: 10)),
+            pw.Text(date, style: const pw.TextStyle(fontSize: 10)),
+            pw.SizedBox(height: 6),
+            pw.Divider(),
+            ...sale.items.map((item) => _itemRow(item, money)),
+            pw.Divider(),
+            _totalRow(labels.total, money(sale.totalAmount), bold: true),
+            _totalRow(labels.received, money(sale.receivedAmount)),
+            _totalRow(labels.change, money(sale.changeAmount)),
+            if (settings.receiptFooter.isNotEmpty) ...[
+              pw.SizedBox(height: 10),
+              pw.Center(
+                child: pw.Text(
+                  settings.receiptFooter,
+                  style: const pw.TextStyle(fontSize: 10),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+
+    final bytes = await doc.save();
+    final dir = await getTemporaryDirectory();
+    final path = join(dir.path, 'receipt_${sale.saleNumber}.pdf');
+    await File(path).writeAsBytes(bytes);
+    return path;
+  }
+
+  Future<void> _ensureFonts() async {
+    if (_baseFont != null && _boldFont != null) return;
+    _baseFont = pw.Font.ttf(
+      await rootBundle.load('assets/fonts/Almarai-Regular.ttf'),
+    );
+    _boldFont = pw.Font.ttf(
+      await rootBundle.load('assets/fonts/Almarai-Bold.ttf'),
+    );
+  }
+
+  pw.Widget _itemRow(SaleItem item, String Function(double) money) {
+    return pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(vertical: 2),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text('${item.productName}  x${item.quantity}',
+              style: const pw.TextStyle(fontSize: 10)),
+          pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            children: [
+              pw.Text(money(item.unitPrice),
+                  style: pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
+              pw.Text(money(item.subtotal),
+                  style: const pw.TextStyle(fontSize: 10)),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  pw.Widget _totalRow(String label, String value, {bool bold = false}) {
+    final style = pw.TextStyle(
+      fontSize: 10,
+      fontWeight: bold ? pw.FontWeight.bold : null,
+    );
+    return pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(vertical: 1),
+      child: pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Text(label, style: style),
+          pw.Text(value, style: style),
+        ],
+      ),
+    );
+  }
+}

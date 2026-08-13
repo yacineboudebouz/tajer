@@ -1,0 +1,656 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get appTitle => 'Sell Scan';
+
+  @override
+  String get dashboard => 'Dashboard';
+
+  @override
+  String get quickActions => 'Quick Actions';
+
+  @override
+  String get pos => 'POS';
+
+  @override
+  String get products => 'Products';
+
+  @override
+  String get sales => 'Sales';
+
+  @override
+  String get statistics => 'Statistics';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get searchProducts => 'Search products...';
+
+  @override
+  String get searchSales => 'Search sales...';
+
+  @override
+  String get add => 'Add';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get no => 'No';
+
+  @override
+  String get ok => 'OK';
+
+  @override
+  String get loading => 'Loading...';
+
+  @override
+  String get noData => 'No data';
+
+  @override
+  String get error => 'Error';
+
+  @override
+  String get success => 'Success';
+
+  @override
+  String get product => 'Product';
+
+  @override
+  String get productsTitle => 'Products';
+
+  @override
+  String get addProduct => 'Add Product';
+
+  @override
+  String get editProduct => 'Edit Product';
+
+  @override
+  String get deleteProduct => 'Delete Product';
+
+  @override
+  String get productName => 'Product Name';
+
+  @override
+  String get productNameHint => 'Enter product name';
+
+  @override
+  String get barcode => 'Barcode';
+
+  @override
+  String get barcodeHint => 'Enter or scan barcode';
+
+  @override
+  String get scanBarcode => 'Scan Barcode';
+
+  @override
+  String get price => 'Price';
+
+  @override
+  String get priceHint => 'Enter price';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get selectCategory => 'Select Category';
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String get descriptionHint => 'Enter description (optional)';
+
+  @override
+  String get stock => 'Stock';
+
+  @override
+  String get stockHint => 'Enter stock quantity (optional)';
+
+  @override
+  String get image => 'Image';
+
+  @override
+  String get selectImage => 'Select Image';
+
+  @override
+  String get removeImage => 'Remove Image';
+
+  @override
+  String get favorites => 'Favorites';
+
+  @override
+  String get allProducts => 'All Products';
+
+  @override
+  String get noProducts => 'No products yet';
+
+  @override
+  String get addFirstProduct => 'Add your first product';
+
+  @override
+  String get duplicateProduct => 'Duplicate Product';
+
+  @override
+  String get quickPriceUpdate => 'Quick Price Update';
+
+  @override
+  String get categoryTitle => 'Categories';
+
+  @override
+  String get addCategory => 'Add Category';
+
+  @override
+  String get editCategory => 'Edit Category';
+
+  @override
+  String get deleteCategory => 'Delete Category';
+
+  @override
+  String get categoryName => 'Category Name';
+
+  @override
+  String get noCategory => 'No Category';
+
+  @override
+  String get noCategories => 'No categories yet';
+
+  @override
+  String get uncategorized => 'Uncategorized';
+
+  @override
+  String get cart => 'Cart';
+
+  @override
+  String get carts => 'Carts';
+
+  @override
+  String cartItems(int count) {
+    return '$count items';
+  }
+
+  @override
+  String get cartTotal => 'Total';
+
+  @override
+  String get newCart => 'New Cart';
+
+  @override
+  String get switchCart => 'Switch Cart';
+
+  @override
+  String get renameCart => 'Rename Cart';
+
+  @override
+  String get closeCart => 'Close Cart';
+
+  @override
+  String get clearCart => 'Clear Cart';
+
+  @override
+  String get cartName => 'Cart Name';
+
+  @override
+  String get cartNameHint => 'e.g., Customer 1, Table 2';
+
+  @override
+  String get emptyCart => 'Cart is empty';
+
+  @override
+  String get addProductsToCart => 'Scan or search products to add';
+
+  @override
+  String get quantity => 'Quantity';
+
+  @override
+  String get unitPrice => 'Unit Price';
+
+  @override
+  String get subtotal => 'Subtotal';
+
+  @override
+  String get increaseQuantity => 'Increase';
+
+  @override
+  String get decreaseQuantity => 'Decrease';
+
+  @override
+  String get removeItem => 'Remove Item';
+
+  @override
+  String get manualPrice => 'Manual Price';
+
+  @override
+  String get addManualItem => 'Add Manual Item';
+
+  @override
+  String get itemName => 'Item Name';
+
+  @override
+  String get itemNameHint => 'e.g., Eggs, Bread';
+
+  @override
+  String get amount => 'Amount';
+
+  @override
+  String get amountHint => 'Enter amount';
+
+  @override
+  String get pay => 'Pay';
+
+  @override
+  String get payment => 'Payment';
+
+  @override
+  String get paymentTitle => 'Payment';
+
+  @override
+  String get totalAmount => 'Total Amount';
+
+  @override
+  String get received => 'Received';
+
+  @override
+  String get receivedHint => 'Enter amount received';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get confirmPayment => 'Confirm Payment';
+
+  @override
+  String get cancelPayment => 'Cancel Payment';
+
+  @override
+  String get paymentSuccess => 'Payment successful';
+
+  @override
+  String get insufficientAmount => 'Insufficient amount';
+
+  @override
+  String get exactAmount => 'Exact';
+
+  @override
+  String get quickAdd => 'Quick add';
+
+  @override
+  String get sale => 'Sale';
+
+  @override
+  String get salesTitle => 'Sales History';
+
+  @override
+  String get saleDetails => 'Sale Details';
+
+  @override
+  String get saleDate => 'Date';
+
+  @override
+  String get saleTime => 'Time';
+
+  @override
+  String get saleItems => 'Items';
+
+  @override
+  String get saleTotal => 'Total';
+
+  @override
+  String get noSales => 'No sales yet';
+
+  @override
+  String get firstSale => 'Your first sale will appear here';
+
+  @override
+  String saleNumber(int number) {
+    return 'Sale #$number';
+  }
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get thisWeek => 'This Week';
+
+  @override
+  String get thisMonth => 'This Month';
+
+  @override
+  String get revenue => 'Revenue';
+
+  @override
+  String get todayRevenue => 'Today\'s Revenue';
+
+  @override
+  String get weekRevenue => 'Weekly Revenue';
+
+  @override
+  String get monthRevenue => 'Monthly Revenue';
+
+  @override
+  String get salesCount => 'Sales Count';
+
+  @override
+  String get topProducts => 'Top Products';
+
+  @override
+  String get noStatistics => 'No statistics available';
+
+  @override
+  String get noSalesData => 'No sales data';
+
+  @override
+  String soldCount(int count) {
+    return '$count sold';
+  }
+
+  @override
+  String get import => 'Import';
+
+  @override
+  String get export => 'Export';
+
+  @override
+  String get importProducts => 'Import Products';
+
+  @override
+  String get exportProducts => 'Export Products';
+
+  @override
+  String get fullBackup => 'Full Backup';
+
+  @override
+  String get restoreBackup => 'Restore Backup';
+
+  @override
+  String get importSuccess => 'Import successful';
+
+  @override
+  String get exportSuccess => 'Export successful';
+
+  @override
+  String get restoreSuccess => 'Restore successful';
+
+  @override
+  String get importError => 'Import failed';
+
+  @override
+  String get exportError => 'Export failed';
+
+  @override
+  String get restoreError => 'Restore failed';
+
+  @override
+  String get mergeData => 'Merge with existing';
+
+  @override
+  String get replaceData => 'Replace all data';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get backup => 'Backup';
+
+  @override
+  String get backupTitle => 'Backup & Restore';
+
+  @override
+  String get createBackup => 'Create Backup';
+
+  @override
+  String get autoBackup => 'Auto Backup';
+
+  @override
+  String get lastBackup => 'Last Backup';
+
+  @override
+  String get noBackups => 'No backups yet';
+
+  @override
+  String get restore => 'Restore';
+
+  @override
+  String get deleteBackup => 'Delete Backup';
+
+  @override
+  String get backupSuccess => 'Backup created';
+
+  @override
+  String get deleteBackupConfirm => 'Delete this backup?';
+
+  @override
+  String get restoreWarning => 'This will replace ALL current data. Continue?';
+
+  @override
+  String get importReplaceWarning => 'Replace all existing products?';
+
+  @override
+  String get pickFile => 'Pick a file';
+
+  @override
+  String get invalidFile => 'Invalid or unreadable file';
+
+  @override
+  String importedCount(int count) {
+    return '$count products imported';
+  }
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get french => 'French';
+
+  @override
+  String get arabic => 'Arabic';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get lightTheme => 'Light';
+
+  @override
+  String get darkTheme => 'Dark';
+
+  @override
+  String get systemTheme => 'System';
+
+  @override
+  String get currency => 'Currency';
+
+  @override
+  String get currencySymbol => 'Currency Symbol';
+
+  @override
+  String get shopInfo => 'Shop Information';
+
+  @override
+  String get shopName => 'Shop Name';
+
+  @override
+  String get shopNameHint => 'e.g., My Mini Market';
+
+  @override
+  String get shopAddress => 'Address';
+
+  @override
+  String get shopAddressHint => 'Street, city...';
+
+  @override
+  String get shopPhone => 'Phone';
+
+  @override
+  String get shopPhoneHint => 'e.g., 0555 12 34 56';
+
+  @override
+  String get receiptFooter => 'Receipt Footer';
+
+  @override
+  String get receiptFooterHint => 'Thank-you message on receipts';
+
+  @override
+  String get receipt => 'Receipt';
+
+  @override
+  String get shareReceipt => 'Share Receipt';
+
+  @override
+  String get receiptSaved => 'Receipt saved';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get scanner => 'Scanner';
+
+  @override
+  String get scannerSettings => 'Scanner Settings';
+
+  @override
+  String get soundFeedback => 'Sound Feedback';
+
+  @override
+  String get vibrationFeedback => 'Vibration Feedback';
+
+  @override
+  String get continuousScan => 'Continuous Scanning';
+
+  @override
+  String get flashlight => 'Flashlight';
+
+  @override
+  String get cameraPermissionDenied => 'Camera permission denied';
+
+  @override
+  String get unknownBarcode => 'Unknown barcode';
+
+  @override
+  String get security => 'Security';
+
+  @override
+  String get pinLock => 'PIN Lock';
+
+  @override
+  String get setPin => 'Set PIN';
+
+  @override
+  String get changePin => 'Change PIN';
+
+  @override
+  String get enterPin => 'Enter PIN';
+
+  @override
+  String get confirmPin => 'Confirm PIN';
+
+  @override
+  String get pinMismatch => 'PINs do not match';
+
+  @override
+  String get wrongPin => 'Wrong PIN';
+
+  @override
+  String get pinSet => 'PIN set successfully';
+
+  @override
+  String get pinRemoved => 'PIN removed';
+
+  @override
+  String get deleteConfirm => 'Are you sure?';
+
+  @override
+  String get deleteProductConfirm => 'Delete this product?';
+
+  @override
+  String get deleteCategoryConfirm => 'Delete this category?';
+
+  @override
+  String get clearCartConfirm => 'Clear all items from cart?';
+
+  @override
+  String get unsavedChanges => 'You have unsaved changes';
+
+  @override
+  String get discardChanges => 'Discard changes?';
+
+  @override
+  String get productAdded => 'Product added to cart';
+
+  @override
+  String get productRemoved => 'Product removed';
+
+  @override
+  String get cartCleared => 'Cart cleared';
+
+  @override
+  String get categoryCreated => 'Category created';
+
+  @override
+  String get categoryUpdated => 'Category updated';
+
+  @override
+  String get categoryDeleted => 'Category deleted';
+
+  @override
+  String get productCreated => 'Product created';
+
+  @override
+  String get productUpdated => 'Product updated';
+
+  @override
+  String get productDeleted => 'Product deleted';
+
+  @override
+  String get requiredField => 'This field is required';
+
+  @override
+  String get invalidPrice => 'Invalid price';
+
+  @override
+  String get invalidNumber => 'Invalid number';
+
+  @override
+  String minValue(num value) {
+    return 'Minimum value is $value';
+  }
+}

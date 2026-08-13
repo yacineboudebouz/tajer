@@ -1,0 +1,51 @@
+import 'package:flutter/material.dart';
+
+class AppColors {
+  static const Color primarySeed = Color(0xFF2E7D32);
+
+  static const Color lightPrimary = Color(0xFF4CAF50);
+  static const Color lightOnPrimary = Colors.white;
+  static const Color lightPrimaryContainer = Color(0xFFA5D6A7);
+  static const Color lightOnPrimaryContainer = Color(0xFF1B5E20);
+
+  static const Color lightSecondary = Color(0xFF00796B);
+  static const Color lightOnSecondary = Colors.white;
+  static const Color lightSecondaryContainer = Color(0xFFB2DFDB);
+  static const Color lightOnSecondaryContainer = Color(0xFF004D40);
+
+  static const Color lightSurface = Color(0xFFFAFAFA);
+  static const Color lightOnSurface = Color(0xFF212121);
+  static const Color lightSurfaceVariant = Color(0xFFE0E0E0);
+  static const Color lightOnSurfaceVariant = Color(0xFF616161);
+
+  static const Color lightBackground = Color(0xFFFFFFFF);
+  static const Color lightOnBackground = Color(0xFF212121);
+
+  static const Color lightError = Color(0xFFD32F2F);
+  static const Color lightOnError = Colors.white;
+
+  static const Color darkPrimary = Color(0xFF81C784);
+  static const Color darkOnPrimary = Color(0xFF1B5E20);
+  static const Color darkPrimaryContainer = Color(0xFF2E7D32);
+  static const Color darkOnPrimaryContainer = Color(0xFFA5D6A7);
+
+  static const Color darkSecondary = Color(0xFF4DB6AC);
+  static const Color darkOnSecondary = Color(0xFF004D40);
+  static const Color darkSecondaryContainer = Color(0xFF00695C);
+  static const Color darkOnSecondaryContainer = Color(0xFFB2DFDB);
+
+  static const Color darkSurface = Color(0xFF303030);
+  static const Color darkOnSurface = Color(0xFFE0E0E0);
+  static const Color darkSurfaceVariant = Color(0xFF424242);
+  static const Color darkOnSurfaceVariant = Color(0xFFBDBDBD);
+
+  static const Color darkBackground = Color(0xFF121212);
+  static const Color darkOnBackground = Color(0xFFE0E0E0);
+
+  static const Color darkError = Color(0xFFEF5350);
+  static const Color darkOnError = Color(0xFF212121);
+
+  static const Color success = Color(0xFF4CAF50);
+  static const Color warning = Color(0xFFFFC107);
+  static const Color info = Color(0xFF2196F3);
+}
