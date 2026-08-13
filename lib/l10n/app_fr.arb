@@ -1,6 +1,7 @@
 {
   "@@locale": "fr",
   "appTitle": "Sell Scan",
+  "splashTagline": "Scannez. Vendez. Suivez.",
   "dashboard": "Tableau de bord",
   "quickActions": "Actions rapides",
   "pos": "Caisse",

@@ -1,6 +1,7 @@
 {
   "@@locale": "en",
   "appTitle": "Sell Scan",
+  "splashTagline": "Scan. Sell. Track.",
   "dashboard": "Dashboard",
   "quickActions": "Quick Actions",
   "pos": "POS",

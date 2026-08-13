@@ -12,6 +12,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get appTitle => 'Sell Scan';
 
   @override
+  String get splashTagline => 'امسح. بع. تابع.';
+
+  @override
   String get dashboard => 'لوحة التحكم';
 
   @override

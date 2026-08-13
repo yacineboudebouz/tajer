@@ -12,6 +12,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'Sell Scan';
 
   @override
+  String get splashTagline => 'Scan. Sell. Track.';
+
+  @override
   String get dashboard => 'Dashboard';
 
   @override

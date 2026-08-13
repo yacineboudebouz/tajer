@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
+import 'core/utils/animation_utils.dart';
 import 'l10n/app_localizations.dart';
 
 import 'core/theme/app_theme.dart';
@@ -57,11 +58,10 @@ class _AppViewState extends State<_AppView> {
     return Consumer3<LocaleProvider, ThemeProvider, SettingsProvider>(
       builder: (context, localeProvider, themeProvider, settingsProvider, _) {
         final settings = settingsProvider.settings;
-        final gate = !settingsProvider.isLoading &&
-            settings.hasPin &&
-            !_unlocked;
+        final gate =
+            !settingsProvider.isLoading && settings.hasPin && !_unlocked;
 
-        Widget home;
+        final Widget home;
         if (settingsProvider.isLoading) {
           home = const SplashScreen();
         } else if (gate) {
@@ -72,6 +72,11 @@ class _AppViewState extends State<_AppView> {
         } else {
           home = const DashboardScreen();
         }
+        final homeKey = switch (home) {
+          SplashScreen() => 'splash',
+          PinScreen() => 'pin',
+          _ => 'dashboard',
+        };
 
         return MaterialApp(
           title: 'Sell Scan',
@@ -87,11 +92,14 @@ class _AppViewState extends State<_AppView> {
           theme: AppTheme.lightTheme(),
           darkTheme: AppTheme.darkTheme(),
           themeMode: themeProvider.themeMode,
-          home: home,
+          home: AnimatedSwitcher(
+            duration: context.reduceMotion ? Duration.zero : AppDurations.slow,
+            switchInCurve: AppCurves.easeOut,
+            switchOutCurve: AppCurves.easeInOut,
+            child: KeyedSubtree(key: ValueKey(homeKey), child: home),
+          ),
         );
       },
     );
   }
 }
-
-

@@ -106,6 +106,12 @@ abstract class AppLocalizations {
   /// **'Sell Scan'**
   String get appTitle;
 
+  /// No description provided for @splashTagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan. Sell. Track.'**
+  String get splashTagline;
+
   /// No description provided for @dashboard.
   ///
   /// In en, this message translates to:

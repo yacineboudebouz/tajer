@@ -1,6 +1,7 @@
 {
   "@@locale": "ar",
   "appTitle": "Sell Scan",
+  "splashTagline": "امسح. بع. تابع.",
   "dashboard": "لوحة التحكم",
   "quickActions": "إجراءات سريعة",
   "pos": "نقطة البيع",
