@@ -17,12 +17,14 @@ class ReceiptLabels {
   final String total;
   final String received;
   final String change;
+  final String other;
 
   const ReceiptLabels({
     required this.saleTitle,
     required this.total,
     required this.received,
     required this.change,
+    required this.other,
   });
 }
 
@@ -45,8 +47,12 @@ class ReceiptService {
     final currency = settings.currencySymbol;
     String money(double v) => '$currency ${v.toStringAsFixed(2)}';
     final date = DateFormat('yyyy-MM-dd HH:mm').format(sale.createdAt);
-    final header = settings.shopName.isNotEmpty ? settings.shopName : 'Sell Scan';
+    final header = settings.shopName.isNotEmpty
+        ? settings.shopName
+        : 'Sell Scan';
     final saleLine = '${labels.saleTitle} #${sale.saleNumber}';
+    final regularItems = sale.items.where((item) => !item.isOtherAmount);
+    final otherItems = sale.items.where((item) => item.isOtherAmount).toList();
 
     final theme = pw.ThemeData.withFont(base: _baseFont!, bold: _boldFont!);
     final doc = pw.Document();
@@ -87,7 +93,9 @@ class ReceiptService {
             pw.Text(date, style: const pw.TextStyle(fontSize: 10)),
             pw.SizedBox(height: 6),
             pw.Divider(),
-            ...sale.items.map((item) => _itemRow(item, money)),
+            ...regularItems.map((item) => _itemRow(item, money)),
+            if (otherItems.isNotEmpty)
+              _otherItemRow(otherItems, labels.other, money),
             pw.Divider(),
             _totalRow(labels.total, money(sale.totalAmount), bold: true),
             _totalRow(labels.received, money(sale.receivedAmount)),
@@ -129,16 +137,50 @@ class ReceiptService {
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
-          pw.Text('${item.productName}  x${item.quantity}',
-              style: const pw.TextStyle(fontSize: 10)),
+          pw.Text(
+            '${item.productName}  x${item.quantity}',
+            style: const pw.TextStyle(fontSize: 10),
+          ),
           pw.Row(
             mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
             children: [
-              pw.Text(money(item.unitPrice),
-                  style: pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
-              pw.Text(money(item.subtotal),
-                  style: const pw.TextStyle(fontSize: 10)),
+              pw.Text(
+                money(item.unitPrice),
+                style: pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
+              ),
+              pw.Text(
+                money(item.subtotal),
+                style: const pw.TextStyle(fontSize: 10),
+              ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  pw.Widget _otherItemRow(
+    List<SaleItem> items,
+    String label,
+    String Function(double) money,
+  ) {
+    final total = items.fold<double>(0, (sum, item) => sum + item.subtotal);
+    final equation = items.map((item) => money(item.unitPrice)).join(' + ');
+    return pw.Padding(
+      padding: const pw.EdgeInsets.symmetric(vertical: 2),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            children: [
+              pw.Text(label, style: const pw.TextStyle(fontSize: 10)),
+              pw.Text(money(total), style: const pw.TextStyle(fontSize: 10)),
+            ],
+          ),
+          pw.Text(
+            equation,
+            style: pw.TextStyle(fontSize: 8, color: PdfColors.grey700),
           ),
         ],
       ),

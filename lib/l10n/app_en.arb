@@ -98,6 +98,21 @@
   "itemNameHint": "e.g., Eggs, Bread",
   "amount": "Amount",
   "amountHint": "Enter amount",
+  "other": "Other",
+  "otherAmount": "Other amount",
+  "otherAmountTitle": "Add other amounts",
+  "otherAmountDescription": "Enter each amount separately. They stay grouped in the cart.",
+  "otherAmountsCount": "{count} amounts",
+  "@otherAmountsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addAmount": "Add amount",
+  "doneAdding": "Done adding",
+  "enteredAmounts": "Entered amounts",
 
   "pay": "Pay",
   "payment": "Payment",
@@ -202,6 +217,13 @@
   "currency": "Currency",
   "currencySymbol": "Currency Symbol",
   "shopInfo": "Shop Information",
+  "shopAndReceipt": "Shop & Receipt",
+  "shopInfoSubtitle": "Store identity and receipt details",
+  "businessDetails": "Business details",
+  "receiptMessage": "Receipt message",
+  "receiptPreview": "Receipt preview",
+  "saveChanges": "Save changes",
+  "shopInformationSaved": "Shop information saved",
   "shopName": "Shop Name",
   "shopNameHint": "e.g., My Mini Market",
   "shopAddress": "Address",

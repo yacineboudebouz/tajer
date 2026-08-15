@@ -2,6 +2,7 @@ class AppConstants {
   static const String appName = 'Sell Scan';
   static const String defaultCurrency = 'DA';
   static const String defaultLocale = 'en';
+  static const String manualOtherProductId = 'manual_other';
 
   static const int maxProductNameLength = 100;
   static const int maxCategoryNameLength = 50;

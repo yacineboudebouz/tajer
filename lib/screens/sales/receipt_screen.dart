@@ -28,7 +28,9 @@ class ReceiptScreen extends StatelessWidget {
             constraints: const BoxConstraints(maxWidth: 380),
             child: _ReceiptCard(
               sale: sale,
-              shopName: settings.shopName.isNotEmpty ? settings.shopName : 'Sell Scan',
+              shopName: settings.shopName.isNotEmpty
+                  ? settings.shopName
+                  : 'Sell Scan',
               shopAddress: settings.shopAddress,
               shopPhone: settings.shopPhone,
               footer: settings.receiptFooter,
@@ -37,6 +39,7 @@ class ReceiptScreen extends StatelessWidget {
               totalLabel: l10n.cartTotal,
               receivedLabel: l10n.received,
               changeLabel: l10n.change,
+              otherLabel: l10n.other,
             ),
           ),
         ),
@@ -80,6 +83,7 @@ class _ReceiptCard extends StatelessWidget {
   final String totalLabel;
   final String receivedLabel;
   final String changeLabel;
+  final String otherLabel;
 
   const _ReceiptCard({
     required this.sale,
@@ -92,6 +96,7 @@ class _ReceiptCard extends StatelessWidget {
     required this.totalLabel,
     required this.receivedLabel,
     required this.changeLabel,
+    required this.otherLabel,
   });
 
   @override
@@ -100,6 +105,8 @@ class _ReceiptCard extends StatelessWidget {
     final date =
         '${sale.createdAt.day}/${sale.createdAt.month}/${sale.createdAt.year} '
         '${sale.createdAt.hour}:${sale.createdAt.minute.toString().padLeft(2, '0')}';
+    final regularItems = sale.items.where((item) => !item.isOtherAmount);
+    final otherItems = sale.items.where((item) => item.isOtherAmount).toList();
 
     return Card(
       child: Padding(
@@ -110,28 +117,60 @@ class _ReceiptCard extends StatelessWidget {
             Text(
               shopName,
               textAlign: TextAlign.center,
-              style: theme.textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
             ),
             if (shopAddress.isNotEmpty)
-              Text(shopAddress, textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall),
+              Text(
+                shopAddress,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
+              ),
             if (shopPhone.isNotEmpty)
-              Text(shopPhone, textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall),
+              Text(
+                shopPhone,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
+              ),
             const SizedBox(height: 12),
             const Divider(),
-            Text('$saleTitle #${sale.saleNumber}', style: theme.textTheme.bodyMedium),
+            Text(
+              '$saleTitle #${sale.saleNumber}',
+              style: theme.textTheme.bodyMedium,
+            ),
             Text(date, style: theme.textTheme.bodySmall),
             const SizedBox(height: 8),
             const Divider(),
-            for (final item in sale.items) _ItemLine(item: item, formatCurrency: formatCurrency),
+            for (final item in regularItems)
+              _ItemLine(item: item, formatCurrency: formatCurrency),
+            if (otherItems.isNotEmpty)
+              _OtherItemLine(
+                items: otherItems,
+                label: otherLabel,
+                formatCurrency: formatCurrency,
+              ),
             const Divider(),
-            _TotalLine(label: totalLabel, value: formatCurrency(sale.totalAmount), bold: true),
-            _TotalLine(label: receivedLabel, value: formatCurrency(sale.receivedAmount)),
-            _TotalLine(label: changeLabel, value: formatCurrency(sale.changeAmount)),
+            _TotalLine(
+              label: totalLabel,
+              value: formatCurrency(sale.totalAmount),
+              bold: true,
+            ),
+            _TotalLine(
+              label: receivedLabel,
+              value: formatCurrency(sale.receivedAmount),
+            ),
+            _TotalLine(
+              label: changeLabel,
+              value: formatCurrency(sale.changeAmount),
+            ),
             if (footer.isNotEmpty) ...[
               const SizedBox(height: 16),
-              Text(footer, textAlign: TextAlign.center, style: theme.textTheme.bodyMedium),
+              Text(
+                footer,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium,
+              ),
             ],
           ],
         ),
@@ -158,15 +197,68 @@ class _ItemLine extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${item.productName}  x${item.quantity}',
-                    style: theme.textTheme.bodyMedium),
-                Text(formatCurrency(item.unitPrice),
-                    style: theme.textTheme.bodySmall),
+                Text(
+                  '${item.productName}  x${item.quantity}',
+                  style: theme.textTheme.bodyMedium,
+                ),
+                Text(
+                  formatCurrency(item.unitPrice),
+                  style: theme.textTheme.bodySmall,
+                ),
               ],
             ),
           ),
-          Text(formatCurrency(item.subtotal),
-              style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold)),
+          Text(
+            formatCurrency(item.subtotal),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _OtherItemLine extends StatelessWidget {
+  final List<SaleItem> items;
+  final String label;
+  final String Function(double) formatCurrency;
+
+  const _OtherItemLine({
+    required this.items,
+    required this.label,
+    required this.formatCurrency,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final total = items.fold<double>(0, (sum, item) => sum + item.subtotal);
+    final equation = items
+        .map((item) => formatCurrency(item.unitPrice))
+        .join(' + ');
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(label, style: theme.textTheme.bodyMedium),
+                Text(equation, style: theme.textTheme.bodySmall),
+              ],
+            ),
+          ),
+          Text(
+            formatCurrency(total),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
         ],
       ),
     );
@@ -178,7 +270,11 @@ class _TotalLine extends StatelessWidget {
   final String value;
   final bool bold;
 
-  const _TotalLine({required this.label, required this.value, this.bold = false});
+  const _TotalLine({
+    required this.label,
+    required this.value,
+    this.bold = false,
+  });
 
   @override
   Widget build(BuildContext context) {

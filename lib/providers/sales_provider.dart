@@ -172,6 +172,7 @@ class SalesProvider extends ChangeNotifier {
 
     for (final sale in _sales) {
       for (final item in sale.items) {
+        if (item.isOtherAmount) continue;
         final key = '${item.productName} (${item.unitPrice})';
         productCounts[key] = (productCounts[key] ?? 0) + item.quantity;
       }

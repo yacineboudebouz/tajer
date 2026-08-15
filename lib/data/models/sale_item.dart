@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../core/constants/app_constants.dart';
+
 class SaleItem extends Equatable {
   final String id;
   final String saleId;
@@ -22,6 +24,8 @@ class SaleItem extends Equatable {
     this.isManualPrice = false,
     this.manualItemName,
   });
+
+  bool get isOtherAmount => productId == AppConstants.manualOtherProductId;
 
   Map<String, dynamic> toJson() {
     return {
@@ -53,14 +57,14 @@ class SaleItem extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        saleId,
-        productId,
-        productName,
-        unitPrice,
-        quantity,
-        subtotal,
-        isManualPrice,
-        manualItemName,
-      ];
+    id,
+    saleId,
+    productId,
+    productName,
+    unitPrice,
+    quantity,
+    subtotal,
+    isManualPrice,
+    manualItemName,
+  ];
 }

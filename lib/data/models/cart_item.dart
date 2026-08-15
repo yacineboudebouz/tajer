@@ -1,5 +1,7 @@
 import 'package:equatable/equatable.dart';
 
+import '../../core/constants/app_constants.dart';
+
 class CartItem extends Equatable {
   final String id;
   final String cartId;
@@ -22,6 +24,8 @@ class CartItem extends Equatable {
   });
 
   double get subtotal => unitPrice * quantity;
+
+  bool get isOtherAmount => productId == AppConstants.manualOtherProductId;
 
   CartItem copyWith({
     String? id,
@@ -73,13 +77,13 @@ class CartItem extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        cartId,
-        productId,
-        productName,
-        unitPrice,
-        quantity,
-        isManualPrice,
-        manualItemName,
-      ];
+    id,
+    cartId,
+    productId,
+    productName,
+    unitPrice,
+    quantity,
+    isManualPrice,
+    manualItemName,
+  ];
 }

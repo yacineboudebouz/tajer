@@ -622,6 +622,54 @@ abstract class AppLocalizations {
   /// **'Enter amount'**
   String get amountHint;
 
+  /// No description provided for @other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get other;
+
+  /// No description provided for @otherAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Other amount'**
+  String get otherAmount;
+
+  /// No description provided for @otherAmountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add other amounts'**
+  String get otherAmountTitle;
+
+  /// No description provided for @otherAmountDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter each amount separately. They stay grouped in the cart.'**
+  String get otherAmountDescription;
+
+  /// No description provided for @otherAmountsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} amounts'**
+  String otherAmountsCount(int count);
+
+  /// No description provided for @addAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Add amount'**
+  String get addAmount;
+
+  /// No description provided for @doneAdding.
+  ///
+  /// In en, this message translates to:
+  /// **'Done adding'**
+  String get doneAdding;
+
+  /// No description provided for @enteredAmounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Entered amounts'**
+  String get enteredAmounts;
+
   /// No description provided for @pay.
   ///
   /// In en, this message translates to:
@@ -1083,6 +1131,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Shop Information'**
   String get shopInfo;
+
+  /// No description provided for @shopAndReceipt.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop & Receipt'**
+  String get shopAndReceipt;
+
+  /// No description provided for @shopInfoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Store identity and receipt details'**
+  String get shopInfoSubtitle;
+
+  /// No description provided for @businessDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Business details'**
+  String get businessDetails;
+
+  /// No description provided for @receiptMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt message'**
+  String get receiptMessage;
+
+  /// No description provided for @receiptPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt preview'**
+  String get receiptPreview;
+
+  /// No description provided for @saveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get saveChanges;
+
+  /// No description provided for @shopInformationSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop information saved'**
+  String get shopInformationSaved;
 
   /// No description provided for @shopName.
   ///

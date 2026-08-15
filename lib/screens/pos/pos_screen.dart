@@ -5,9 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:vibration/vibration.dart';
 
 import '../../core/theme/app_icons.dart';
-import '../../core/utils/animation_utils.dart';
 import '../../core/utils/page_transitions.dart';
-import '../../data/models/cart_item.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/product_provider.dart';
@@ -19,6 +17,8 @@ import '../../widgets/specific/scanner_overlay.dart';
 import '../products/product_form_screen.dart';
 import 'cart_item_tile.dart';
 import 'manual_price_dialog.dart';
+import 'other_amount_cart_tile.dart';
+import 'other_amount_sheet.dart';
 import 'payment_screen.dart';
 import 'product_not_found_dialog.dart';
 
@@ -119,16 +119,34 @@ class _PosScreenState extends State<PosScreen> {
     _isProcessing = false;
   }
 
-  void _showManualItemDialog() {
-    showDialog<void>(
-      context: context,
-      builder: (_) => ManualPriceDialog(
-        onAdd: (name, price) => context.read<CartProvider>().addManualPriceItem(
-          name: name,
-          price: price,
+  Future<void> _showManualItemDialog() async {
+    await _withScannerPaused(() {
+      return showDialog<void>(
+        context: context,
+        builder: (_) => ManualPriceDialog(
+          onAdd: (name, price) => context
+              .read<CartProvider>()
+              .addManualPriceItem(name: name, price: price),
         ),
-      ),
-    );
+      );
+    });
+  }
+
+  Future<void> _showOtherAmounts() {
+    return _withScannerPaused(() => showOtherAmountSheet(context));
+  }
+
+  Future<void> _withScannerPaused(Future<void> Function() action) async {
+    final shouldRestart = _scannerController.value.isRunning;
+    if (shouldRestart) await _scannerController.stop();
+    if (!mounted) return;
+    try {
+      await action();
+    } finally {
+      if (mounted && shouldRestart && !_scannerController.value.isRunning) {
+        await _scannerController.start();
+      }
+    }
   }
 
   @override
@@ -178,8 +196,11 @@ class _PosScreenState extends State<PosScreen> {
                     );
                   },
                 ),
-                Center(
-                  child: ScannerOverlay(color: theme.colorScheme.primary),
+                Center(child: ScannerOverlay(color: theme.colorScheme.primary)),
+                PositionedDirectional(
+                  end: 12,
+                  bottom: 12,
+                  child: OtherAmountButton(onPressed: _showOtherAmounts),
                 ),
               ],
             ),
@@ -193,114 +214,48 @@ class _PosScreenState extends State<PosScreen> {
   }
 }
 
-class _CartItemsList extends StatefulWidget {
+class _CartItemsList extends StatelessWidget {
   const _CartItemsList();
-
-  @override
-  State<_CartItemsList> createState() => _CartItemsListState();
-}
-
-class _CartItemsListState extends State<_CartItemsList> {
-  final GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
-  List<CartItem> _items = [];
-  bool _initialized = false;
-  List<CartItem> _pendingSync = const [];
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final cart = context.watch<CartProvider>().activeCart;
-    final providerItems = cart?.items ?? const <CartItem>[];
+    final items = context.watch<CartProvider>().activeCart?.items ?? const [];
+    final otherEntries = items.where((item) => item.isOtherAmount).toList();
+    final productEntries = items.where((item) => !item.isOtherAmount).toList();
 
-    if (!_initialized) {
-      _items = List.of(providerItems);
-      _initialized = true;
-    } else if (!_listIdEquals(_items, providerItems) && _pendingSync.isEmpty) {
-      _pendingSync = providerItems;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _sync(_pendingSync);
-        _pendingSync = const [];
-      });
+    if (items.isEmpty) {
+      return EmptyState(icon: AppIcons.cart, message: l10n.emptyCart);
     }
 
-    return Stack(
-      alignment: Alignment.center,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (_items.isEmpty)
-          EmptyState(
-            icon: AppIcons.cart,
-            message: l10n.emptyCart,
-          ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (_items.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Text(
-                  l10n.cart,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            Expanded(
-              child: AnimatedList(
-                key: _listKey,
-                initialItemCount: _items.length,
-                padding: const EdgeInsets.symmetric(horizontal: 8),
-                itemBuilder: (context, index, animation) => CartAnimatedTile(
-                  item: _items[index],
-                  animation: animation,
-                ),
-              ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Text(
+            l10n.cart,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
             ),
-          ],
+          ),
+        ),
+        Expanded(
+          child: ListView.builder(
+            padding: const EdgeInsets.symmetric(horizontal: 8),
+            itemCount: productEntries.length + (otherEntries.isEmpty ? 0 : 1),
+            itemBuilder: (context, index) {
+              if (index == 0 && otherEntries.isNotEmpty) {
+                return OtherAmountCartTile(entries: otherEntries);
+              }
+              final productIndex = index - (otherEntries.isEmpty ? 0 : 1);
+              return CartItemTile(item: productEntries[productIndex]);
+            },
+          ),
         ),
       ],
     );
-  }
-
-  void _sync(List<CartItem> newList) {
-    final state = _listKey.currentState;
-    if (state == null) return;
-    final reduce = context.reduceMotion;
-    final duration = reduce ? Duration.zero : const Duration(milliseconds: 300);
-
-    // Removals (high index to low) for items no longer present.
-    final newIds = {for (final e in newList) e.id};
-    for (var i = _items.length - 1; i >= 0; i--) {
-      if (!newIds.contains(_items[i].id)) {
-        final removed = _items.removeAt(i);
-        state.removeItem(
-          i,
-          (ctx, anim) => CartAnimatedTile(item: removed, animation: anim),
-          duration: duration,
-        );
-      }
-    }
-
-    // Insertions + in-place updates.
-    for (var i = 0; i < newList.length; i++) {
-      final idx = _items.indexWhere((e) => e.id == newList[i].id);
-      if (idx == -1) {
-        _items.insert(i, newList[i]);
-        state.insertItem(i, duration: duration);
-      } else {
-        _items[idx] = newList[i];
-      }
-    }
-
-    if (mounted) setState(() {});
-  }
-
-  bool _listIdEquals(List<CartItem> a, List<CartItem> b) {
-    if (a.length != b.length) return false;
-    for (var i = 0; i < a.length; i++) {
-      if (a[i].id != b[i].id || a[i].quantity != b[i].quantity) return false;
-    }
-    return true;
   }
 }
 

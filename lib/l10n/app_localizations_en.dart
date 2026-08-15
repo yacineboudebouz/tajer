@@ -272,6 +272,33 @@ class AppLocalizationsEn extends AppLocalizations {
   String get amountHint => 'Enter amount';
 
   @override
+  String get other => 'Other';
+
+  @override
+  String get otherAmount => 'Other amount';
+
+  @override
+  String get otherAmountTitle => 'Add other amounts';
+
+  @override
+  String get otherAmountDescription =>
+      'Enter each amount separately. They stay grouped in the cart.';
+
+  @override
+  String otherAmountsCount(int count) {
+    return '$count amounts';
+  }
+
+  @override
+  String get addAmount => 'Add amount';
+
+  @override
+  String get doneAdding => 'Done adding';
+
+  @override
+  String get enteredAmounts => 'Entered amounts';
+
+  @override
   String get pay => 'Pay';
 
   @override
@@ -507,6 +534,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shopInfo => 'Shop Information';
+
+  @override
+  String get shopAndReceipt => 'Shop & Receipt';
+
+  @override
+  String get shopInfoSubtitle => 'Store identity and receipt details';
+
+  @override
+  String get businessDetails => 'Business details';
+
+  @override
+  String get receiptMessage => 'Receipt message';
+
+  @override
+  String get receiptPreview => 'Receipt preview';
+
+  @override
+  String get saveChanges => 'Save changes';
+
+  @override
+  String get shopInformationSaved => 'Shop information saved';
 
   @override
   String get shopName => 'Shop Name';

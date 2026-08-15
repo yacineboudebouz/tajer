@@ -4,6 +4,7 @@ import '../data/models/cart.dart';
 import '../data/models/cart_item.dart';
 import '../data/models/product.dart';
 import '../data/models/enums.dart';
+import '../core/constants/app_constants.dart';
 import '../data/datasources/database_helper.dart';
 
 class CartProvider extends ChangeNotifier {
@@ -11,8 +12,10 @@ class CartProvider extends ChangeNotifier {
   String? _activeCartId;
   bool _isLoading = false;
 
-  List<Cart> get carts => _carts.where((c) => c.status == CartStatus.active).toList();
-  Cart? get activeCart => _carts.where((c) => c.id == _activeCartId).firstOrNull;
+  List<Cart> get carts =>
+      _carts.where((c) => c.status == CartStatus.active).toList();
+  Cart? get activeCart =>
+      _carts.where((c) => c.id == _activeCartId).firstOrNull;
   bool get isLoading => _isLoading;
 
   int get cartCount => carts.length;
@@ -164,6 +167,7 @@ class CartProvider extends ChangeNotifier {
     required String name,
     required double price,
     int quantity = 1,
+    String productId = 'manual',
   }) async {
     if (activeCart == null) {
       await createCart();
@@ -174,7 +178,7 @@ class CartProvider extends ChangeNotifier {
     final newItem = CartItem(
       id: const Uuid().v4(),
       cartId: cartId,
-      productId: 'manual',
+      productId: productId,
       productName: name,
       unitPrice: price,
       quantity: quantity,
@@ -197,6 +201,18 @@ class CartProvider extends ChangeNotifier {
       }
       notifyListeners();
     } catch (_) {}
+  }
+
+  Future<void> addOtherAmount({
+    required double amount,
+    required String displayName,
+  }) async {
+    if (!amount.isFinite || amount <= 0) return;
+    await addManualPriceItem(
+      name: displayName,
+      price: amount,
+      productId: AppConstants.manualOtherProductId,
+    );
   }
 
   Future<void> updateItemQuantity(String itemId, int quantity) async {

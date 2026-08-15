@@ -91,6 +91,21 @@
   "itemNameHint": "مثال: بيض، خبز",
   "amount": "المبلغ",
   "amountHint": "أدخل المبلغ",
+  "other": "أخرى",
+  "otherAmount": "مبلغ آخر",
+  "otherAmountTitle": "إضافة مبالغ أخرى",
+  "otherAmountDescription": "أدخل كل مبلغ على حدة. ستبقى المبالغ مجمعة في السلة.",
+  "otherAmountsCount": "{count} مبالغ",
+  "@otherAmountsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addAmount": "إضافة المبلغ",
+  "doneAdding": "تمت الإضافة",
+  "enteredAmounts": "المبالغ المدخلة",
 
   "pay": "دفع",
   "payment": "الدفع",
@@ -188,6 +203,13 @@
   "currency": "العملة",
   "currencySymbol": "رمز العملة",
   "shopInfo": "معلومات المتجر",
+  "shopAndReceipt": "المتجر والإيصال",
+  "shopInfoSubtitle": "هوية المتجر وتفاصيل الإيصال",
+  "businessDetails": "بيانات المتجر",
+  "receiptMessage": "رسالة الإيصال",
+  "receiptPreview": "معاينة الإيصال",
+  "saveChanges": "حفظ التغييرات",
+  "shopInformationSaved": "تم حفظ معلومات المتجر",
   "shopName": "اسم المتجر",
   "shopNameHint": "مثال: متجر الصغير",
   "shopAddress": "العنوان",

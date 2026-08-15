@@ -91,6 +91,21 @@
   "itemNameHint": "ex: Œufs, Pain",
   "amount": "Montant",
   "amountHint": "Entrez le montant",
+  "other": "Autre",
+  "otherAmount": "Autre montant",
+  "otherAmountTitle": "Ajouter d’autres montants",
+  "otherAmountDescription": "Saisissez chaque montant séparément. Ils restent regroupés dans le panier.",
+  "otherAmountsCount": "{count} montants",
+  "@otherAmountsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addAmount": "Ajouter le montant",
+  "doneAdding": "Terminer",
+  "enteredAmounts": "Montants saisis",
 
   "pay": "Payer",
   "payment": "Paiement",
@@ -188,6 +203,13 @@
   "currency": "Devise",
   "currencySymbol": "Symbole de la devise",
   "shopInfo": "Informations sur le magasin",
+  "shopAndReceipt": "Magasin et reçu",
+  "shopInfoSubtitle": "Identité du magasin et détails du reçu",
+  "businessDetails": "Informations commerciales",
+  "receiptMessage": "Message du reçu",
+  "receiptPreview": "Aperçu du reçu",
+  "saveChanges": "Enregistrer les modifications",
+  "shopInformationSaved": "Informations du magasin enregistrées",
   "shopName": "Nom du magasin",
   "shopNameHint": "ex. Mon Mini Marché",
   "shopAddress": "Adresse",

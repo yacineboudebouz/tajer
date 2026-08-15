@@ -19,6 +19,7 @@ Future<void> shareReceipt(BuildContext context, Sale sale) async {
     total: l10n.cartTotal,
     received: l10n.received,
     change: l10n.change,
+    other: l10n.other,
   );
 
   String? path;

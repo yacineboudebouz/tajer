@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../../core/theme/app_icons.dart';
+import '../../core/utils/page_transitions.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/locale_provider.dart';
 import '../../providers/theme_provider.dart';
@@ -16,9 +18,7 @@ class SettingsScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.settings),
-      ),
+      appBar: AppBar(title: Text(l10n.settings)),
       body: ListView(
         children: [
           _SectionHeader(title: l10n.language),
@@ -28,7 +28,7 @@ class SettingsScreen extends StatelessWidget {
           _ThemeSelector(),
           const Divider(),
           _SectionHeader(title: l10n.shopInfo),
-          const ShopInfoSection(),
+          const _ShopAndReceiptTile(),
           const Divider(),
           _SectionHeader(title: l10n.security),
           _PinSettings(),
@@ -104,20 +104,58 @@ class _ThemeSelector extends StatelessWidget {
                 value == 'light'
                     ? AppThemeMode.light
                     : value == 'dark'
-                        ? AppThemeMode.dark
-                        : AppThemeMode.system,
+                    ? AppThemeMode.dark
+                    : AppThemeMode.system,
               );
             }
           },
           child: Column(
             children: [
-              RadioListTile<String>(title: Text(l10n.lightTheme), value: 'light'),
+              RadioListTile<String>(
+                title: Text(l10n.lightTheme),
+                value: 'light',
+              ),
               RadioListTile<String>(title: Text(l10n.darkTheme), value: 'dark'),
               RadioListTile<String>(
                 title: Text(l10n.systemTheme),
                 value: 'system',
               ),
             ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ShopAndReceiptTile extends StatelessWidget {
+  const _ShopAndReceiptTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+
+    return Consumer<SettingsProvider>(
+      builder: (context, provider, _) {
+        final settings = provider.settings;
+        final details = [
+          if (settings.shopName.isNotEmpty) settings.shopName,
+          if (settings.shopPhone.isNotEmpty) settings.shopPhone,
+        ];
+
+        return ListTile(
+          leading: const Icon(AppIcons.shop),
+          title: Text(l10n.shopAndReceipt),
+          subtitle: Text(
+            details.isEmpty ? l10n.shopInfoSubtitle : details.join(' · '),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+          trailing: Icon(isRtl ? AppIcons.previous : AppIcons.next),
+          onTap: () => Navigator.push(
+            context,
+            fadeSlideRoute((_) => const ShopInfoScreen()),
           ),
         );
       },
@@ -135,9 +173,7 @@ class _PinSettings extends StatelessWidget {
         return SwitchListTile(
           title: Text(l10n.pinLock),
           subtitle: Text(
-            settingsProvider.settings.hasPin
-                ? l10n.pinSet
-                : l10n.setPin,
+            settingsProvider.settings.hasPin ? l10n.pinSet : l10n.setPin,
           ),
           value: settingsProvider.settings.hasPin,
           onChanged: (value) {
@@ -169,18 +205,14 @@ class _PinSettings extends StatelessWidget {
               keyboardType: TextInputType.number,
               maxLength: 4,
               obscureText: true,
-              decoration: InputDecoration(
-                labelText: l10n.enterPin,
-              ),
+              decoration: InputDecoration(labelText: l10n.enterPin),
             ),
             TextField(
               controller: confirmController,
               keyboardType: TextInputType.number,
               maxLength: 4,
               obscureText: true,
-              decoration: InputDecoration(
-                labelText: l10n.confirmPin,
-              ),
+              decoration: InputDecoration(labelText: l10n.confirmPin),
             ),
           ],
         ),
@@ -195,13 +227,13 @@ class _PinSettings extends StatelessWidget {
                   pinController.text == confirmController.text) {
                 context.read<SettingsProvider>().setPin(pinController.text);
                 Navigator.pop(dialogContext);
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.pinSet)),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(l10n.pinSet)));
               } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(l10n.pinMismatch)),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(l10n.pinMismatch)));
               }
             },
             child: Text(l10n.save),
@@ -228,9 +260,9 @@ class _PinSettings extends StatelessWidget {
             onPressed: () {
               context.read<SettingsProvider>().removePin();
               Navigator.pop(dialogContext);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(l10n.pinRemoved)),
-              );
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(l10n.pinRemoved)));
             },
             child: Text(l10n.confirm),
           ),
@@ -239,4 +271,3 @@ class _PinSettings extends StatelessWidget {
     );
   }
 }
-

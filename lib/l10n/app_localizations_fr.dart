@@ -272,6 +272,33 @@ class AppLocalizationsFr extends AppLocalizations {
   String get amountHint => 'Entrez le montant';
 
   @override
+  String get other => 'Autre';
+
+  @override
+  String get otherAmount => 'Autre montant';
+
+  @override
+  String get otherAmountTitle => 'Ajouter d’autres montants';
+
+  @override
+  String get otherAmountDescription =>
+      'Saisissez chaque montant séparément. Ils restent regroupés dans le panier.';
+
+  @override
+  String otherAmountsCount(int count) {
+    return '$count montants';
+  }
+
+  @override
+  String get addAmount => 'Ajouter le montant';
+
+  @override
+  String get doneAdding => 'Terminer';
+
+  @override
+  String get enteredAmounts => 'Montants saisis';
+
+  @override
   String get pay => 'Payer';
 
   @override
@@ -508,6 +535,27 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get shopInfo => 'Informations sur le magasin';
+
+  @override
+  String get shopAndReceipt => 'Magasin et reçu';
+
+  @override
+  String get shopInfoSubtitle => 'Identité du magasin et détails du reçu';
+
+  @override
+  String get businessDetails => 'Informations commerciales';
+
+  @override
+  String get receiptMessage => 'Message du reçu';
+
+  @override
+  String get receiptPreview => 'Aperçu du reçu';
+
+  @override
+  String get saveChanges => 'Enregistrer les modifications';
+
+  @override
+  String get shopInformationSaved => 'Informations du magasin enregistrées';
 
   @override
   String get shopName => 'Nom du magasin';

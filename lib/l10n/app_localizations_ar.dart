@@ -272,6 +272,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get amountHint => 'أدخل المبلغ';
 
   @override
+  String get other => 'أخرى';
+
+  @override
+  String get otherAmount => 'مبلغ آخر';
+
+  @override
+  String get otherAmountTitle => 'إضافة مبالغ أخرى';
+
+  @override
+  String get otherAmountDescription =>
+      'أدخل كل مبلغ على حدة. ستبقى المبالغ مجمعة في السلة.';
+
+  @override
+  String otherAmountsCount(int count) {
+    return '$count مبالغ';
+  }
+
+  @override
+  String get addAmount => 'إضافة المبلغ';
+
+  @override
+  String get doneAdding => 'تمت الإضافة';
+
+  @override
+  String get enteredAmounts => 'المبالغ المدخلة';
+
+  @override
   String get pay => 'دفع';
 
   @override
@@ -508,6 +535,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get shopInfo => 'معلومات المتجر';
+
+  @override
+  String get shopAndReceipt => 'المتجر والإيصال';
+
+  @override
+  String get shopInfoSubtitle => 'هوية المتجر وتفاصيل الإيصال';
+
+  @override
+  String get businessDetails => 'بيانات المتجر';
+
+  @override
+  String get receiptMessage => 'رسالة الإيصال';
+
+  @override
+  String get receiptPreview => 'معاينة الإيصال';
+
+  @override
+  String get saveChanges => 'حفظ التغييرات';
+
+  @override
+  String get shopInformationSaved => 'تم حفظ معلومات المتجر';
 
   @override
   String get shopName => 'اسم المتجر';

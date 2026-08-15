@@ -22,6 +22,10 @@ abstract final class AppIcons {
   static const pay = Iconsax.wallet;
   static const payment = Iconsax.card;
   static const money = Iconsax.money_4;
+  static const shop = Iconsax.shop;
+  static const location = Iconsax.location;
+  static const phone = Iconsax.call;
+  static const receiptFooter = Iconsax.note_text;
   static const received = Iconsax.money_send;
   static const change = Iconsax.money_recive;
 
@@ -39,6 +43,8 @@ abstract final class AppIcons {
   static const camera = Iconsax.camera;
   static const cameraOff = Iconsax.camera_slash;
   static const manualPrice = Iconsax.edit;
+  static const otherAmount = Iconsax.money_add;
+  static const calculator = Iconsax.calculator;
 
   // ---- Actions ----
   static const add = Iconsax.add;
@@ -52,6 +58,9 @@ abstract final class AppIcons {
   static const check = Iconsax.tick_circle;
   static const filter = Iconsax.filter;
   static const backspace = Iconsax.arrow_left_2;
+  static const expand = Iconsax.arrow_down_1;
+  static const next = Iconsax.arrow_right_3;
+  static const previous = Iconsax.arrow_left_3;
 
   // ---- Backup / data ----
   static const backup = Iconsax.archive;

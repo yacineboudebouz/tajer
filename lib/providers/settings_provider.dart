@@ -13,10 +13,10 @@ class SettingsProvider extends ChangeNotifier {
 
   /// Formats [amount] using the user's configured currency symbol and position.
   String formatCurrency(double amount) => CurrencyFormatter.format(
-        amount,
-        symbol: _settings.currencySymbol,
-        position: _settings.currencyPosition,
-      );
+    amount,
+    symbol: _settings.currencySymbol,
+    position: _settings.currencyPosition,
+  );
 
   SettingsProvider() {
     _loadSettings();
@@ -28,7 +28,11 @@ class SettingsProvider extends ChangeNotifier {
   Future<void> _loadSettings() async {
     try {
       final db = await DatabaseHelper().database;
-      final result = await db.query('settings', where: 'id = ?', whereArgs: [1]);
+      final result = await db.query(
+        'settings',
+        where: 'id = ?',
+        whereArgs: [1],
+      );
       if (result.isNotEmpty) {
         _settings = AppSettings.fromJson(result.first);
       }
@@ -37,11 +41,19 @@ class SettingsProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _saveSettings() async {
+  Future<bool> _saveSettings() async {
     try {
       final db = await DatabaseHelper().database;
-      await db.update('settings', _settings.toJson(), where: 'id = ?', whereArgs: [1]);
-    } catch (_) {}
+      final count = await db.update(
+        'settings',
+        _settings.toJson(),
+        where: 'id = ?',
+        whereArgs: [1],
+      );
+      return count == 1;
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> setLocale(String locale) async {
@@ -108,6 +120,25 @@ class SettingsProvider extends ChangeNotifier {
     _settings = _settings.copyWith(lastBackupAt: dateTime);
     await _saveSettings();
     notifyListeners();
+  }
+
+  Future<bool> setShopInformation({
+    required String name,
+    required String address,
+    required String phone,
+    required String receiptFooter,
+  }) async {
+    final previous = _settings;
+    _settings = _settings.copyWith(
+      shopName: name,
+      shopAddress: address,
+      shopPhone: phone,
+      receiptFooter: receiptFooter,
+    );
+    final saved = await _saveSettings();
+    if (!saved) _settings = previous;
+    notifyListeners();
+    return saved;
   }
 
   Future<void> setShopName(String value) async {
