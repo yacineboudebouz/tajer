@@ -10,7 +10,7 @@ class DatabaseHelper {
   DatabaseHelper._internal();
 
   static const String _databaseName = 'sell_scan.db';
-  static const int _databaseVersion = 2;
+  static const int _databaseVersion = 3;
 
   Future<Database> get database async {
     _database ??= await _initDatabase();
@@ -22,6 +22,7 @@ class DatabaseHelper {
     return await openDatabase(
       path,
       version: _databaseVersion,
+      onConfigure: (db) => db.execute('PRAGMA foreign_keys = ON'),
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
     );
@@ -141,27 +142,82 @@ class DatabaseHelper {
       'receiptFooter': '',
     });
 
+    await db.execute('CREATE INDEX idx_products_barcode ON products(barcode)');
     await db.execute(
-        'CREATE INDEX idx_products_barcode ON products(barcode)');
-    await db.execute(
-        'CREATE INDEX idx_products_category ON products(categoryId)');
-    await db.execute(
-        'CREATE INDEX idx_cart_items_cart ON cart_items(cartId)');
-    await db.execute(
-        'CREATE INDEX idx_sales_created ON sales(createdAt)');
+      'CREATE INDEX idx_products_category ON products(categoryId)',
+    );
+    await db.execute('CREATE INDEX idx_cart_items_cart ON cart_items(cartId)');
+    await db.execute('CREATE INDEX idx_sales_created ON sales(createdAt)');
+    await _createPerformanceIndexes(db);
   }
 
   Future<void> _onUpgrade(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) {
-      await db.execute("ALTER TABLE settings ADD COLUMN shopName TEXT DEFAULT ''");
-      await db.execute("ALTER TABLE settings ADD COLUMN shopAddress TEXT DEFAULT ''");
-      await db.execute("ALTER TABLE settings ADD COLUMN shopPhone TEXT DEFAULT ''");
-      await db.execute("ALTER TABLE settings ADD COLUMN receiptFooter TEXT DEFAULT ''");
+      await db.execute(
+        "ALTER TABLE settings ADD COLUMN shopName TEXT DEFAULT ''",
+      );
+      await db.execute(
+        "ALTER TABLE settings ADD COLUMN shopAddress TEXT DEFAULT ''",
+      );
+      await db.execute(
+        "ALTER TABLE settings ADD COLUMN shopPhone TEXT DEFAULT ''",
+      );
+      await db.execute(
+        "ALTER TABLE settings ADD COLUMN receiptFooter TEXT DEFAULT ''",
+      );
+    }
+    if (oldVersion < 3) {
+      await db.execute('''
+        UPDATE products
+        SET categoryId = NULL
+        WHERE categoryId = ''
+           OR categoryId NOT IN (SELECT id FROM categories)
+      ''');
+      await _createPerformanceIndexes(db);
     }
   }
 
+  Future<void> _createPerformanceIndexes(DatabaseExecutor db) async {
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_products_created_id '
+      'ON products(createdAt DESC, id DESC)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_products_favorite_created '
+      'ON products(isFavorite, createdAt DESC)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_products_category_created '
+      'ON products(categoryId, createdAt DESC)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_products_name_id '
+      'ON products(name COLLATE NOCASE, id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_products_price_id '
+      'ON products(price, id)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_carts_status_created '
+      'ON carts(status, createdAt DESC)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_sale_items_sale ON sale_items(saleId)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_sale_items_product '
+      'ON sale_items(productId)',
+    );
+    await db.execute(
+      'CREATE INDEX IF NOT EXISTS idx_sales_created_id '
+      'ON sales(createdAt DESC, id DESC)',
+    );
+  }
+
   Future<void> close() async {
-    final db = await database;
-    db.close();
+    final db = _database;
+    _database = null;
+    if (db != null) await db.close();
   }
 }

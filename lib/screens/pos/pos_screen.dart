@@ -74,9 +74,11 @@ class _PosScreenState extends State<PosScreen> {
       return;
     }
 
-    final product = productProvider.products
-        .where((p) => p.barcode == code)
-        .firstOrNull;
+    final product = await productProvider.getProductByBarcode(code);
+    if (!mounted) {
+      _isProcessing = false;
+      return;
+    }
 
     if (product != null) {
       await cartProvider.addProductToCart(product);

@@ -1,209 +1,155 @@
 import 'package:flutter/material.dart';
-import 'package:uuid/uuid.dart';
+
 import '../data/models/cart.dart';
 import '../data/models/sale.dart';
-import '../data/models/sale_item.dart';
-import '../data/models/enums.dart';
-import '../data/datasources/database_helper.dart';
+import '../data/models/sales_summary.dart';
+import '../data/repositories/sales_repository.dart';
 
 class SalesProvider extends ChangeNotifier {
+  static const int pageSize = 30;
+
+  final SalesRepository _repository;
   List<Sale> _sales = [];
+  SalesSummary _summary = SalesSummary.empty;
   bool _isLoading = false;
+  bool _isLoadingMore = false;
+  bool _isSummaryLoading = false;
+  bool _hasMore = true;
   String? _error;
-  int _nextSaleNumber = 1;
+  String _searchQuery = '';
+  int _requestId = 0;
 
-  List<Sale> get sales => _sales;
-  bool get isLoading => _isLoading;
-  String? get error => _error;
-
-  SalesProvider() {
+  SalesProvider({SalesRepository? repository})
+    : _repository = repository ?? SalesRepository() {
     loadSales();
   }
 
+  List<Sale> get sales => List.unmodifiable(_sales);
+  SalesSummary get summary => _summary;
+  bool get isLoading => _isLoading;
+  bool get isLoadingMore => _isLoadingMore;
+  bool get isSummaryLoading => _isSummaryLoading;
+  bool get hasMore => _hasMore;
+  String? get error => _error;
+  String get searchQuery => _searchQuery;
+  bool get hasSales => _summary.totalSalesCount > 0;
+
   Future<void> loadSales() async {
+    await Future.wait([_loadFirstPage(), refreshSummary()]);
+  }
+
+  Future<void> _loadFirstPage() async {
+    final requestId = ++_requestId;
     _isLoading = true;
+    _isLoadingMore = false;
     _error = null;
     notifyListeners();
 
     try {
-      final db = await DatabaseHelper().database;
-
-      final numberResult = await db.rawQuery(
-        'SELECT MAX(saleNumber) as maxNumber FROM sales',
+      final page = await _repository.fetchSalesPage(
+        limit: pageSize,
+        searchQuery: _searchQuery,
       );
-      _nextSaleNumber = (numberResult.first['maxNumber'] as int? ?? 0) + 1;
-
-      final saleResults = await db.query('sales', orderBy: 'createdAt DESC');
-
-      _sales = [];
-      for (final saleJson in saleResults) {
-        final saleId = saleJson['id'] as String;
-        final itemResults = await db.query(
-          'sale_items',
-          where: 'saleId = ?',
-          whereArgs: [saleId],
-        );
-        final items = itemResults.map((e) => SaleItem.fromJson(e)).toList();
-        _sales.add(Sale.fromJson(saleJson, items: items));
+      if (requestId != _requestId) return;
+      _sales = page.items;
+      _hasMore = page.hasMore;
+    } catch (error) {
+      if (requestId == _requestId) _error = error.toString();
+    } finally {
+      if (requestId == _requestId) {
+        _isLoading = false;
+        notifyListeners();
       }
-    } catch (e) {
-      _error = e.toString();
     }
+  }
 
-    _isLoading = false;
+  Future<void> loadMoreSales() async {
+    if (_isLoading || _isLoadingMore || !_hasMore || _sales.isEmpty) return;
+    final requestId = _requestId;
+    _isLoadingMore = true;
     notifyListeners();
+
+    try {
+      final page = await _repository.fetchSalesPage(
+        limit: pageSize,
+        before: _sales.last,
+        searchQuery: _searchQuery,
+      );
+      if (requestId != _requestId) return;
+      _sales.addAll(page.items);
+      _hasMore = page.hasMore;
+    } catch (error) {
+      if (requestId == _requestId) _error = error.toString();
+    } finally {
+      if (requestId == _requestId) {
+        _isLoadingMore = false;
+        notifyListeners();
+      }
+    }
+  }
+
+  Future<void> searchSales(String query) async {
+    final normalized = query.trim();
+    if (_searchQuery == normalized) return;
+    _searchQuery = normalized;
+    await _loadFirstPage();
   }
 
   Future<Sale?> createSaleFromCart(Cart cart, double receivedAmount) async {
-    if (cart.items.isEmpty) return null;
-
-    final change = receivedAmount - cart.total;
-    if (change < 0) return null;
-
-    final saleId = const Uuid().v4();
-    final saleItems = cart.items.map((item) {
-      return SaleItem(
-        id: const Uuid().v4(),
-        saleId: saleId,
-        productId: item.productId,
-        productName: item.productName,
-        unitPrice: item.unitPrice,
-        quantity: item.quantity,
-        subtotal: item.subtotal,
-        isManualPrice: item.isManualPrice,
-        manualItemName: item.manualItemName,
-      );
-    }).toList();
-
-    final sale = Sale(
-      id: saleId,
-      saleNumber: _nextSaleNumber,
-      totalAmount: cart.total,
-      receivedAmount: receivedAmount,
-      changeAmount: change,
-      status: SaleStatus.completed,
-      items: saleItems,
-      createdAt: DateTime.now(),
-    );
-
+    if (cart.items.isEmpty || receivedAmount < cart.total) return null;
+    _error = null;
     try {
-      final db = await DatabaseHelper().database;
-      await db.insert('sales', sale.toJson());
-
-      for (final item in saleItems) {
-        await db.insert('sale_items', item.toJson());
+      final sale = await _repository.createSale(cart, receivedAmount);
+      if (_searchQuery.isEmpty) {
+        _sales.insert(0, sale);
+      } else {
+        await _loadFirstPage();
       }
-
-      _sales.insert(0, sale);
-      _nextSaleNumber++;
+      await refreshSummary();
       notifyListeners();
       return sale;
-    } catch (e) {
-      _error = e.toString();
+    } catch (error) {
+      _error = error.toString();
       notifyListeners();
       return null;
+    }
+  }
+
+  Future<void> refreshSummary() async {
+    _isSummaryLoading = true;
+    notifyListeners();
+    try {
+      _summary = await _repository.fetchSummary();
+    } catch (error) {
+      _error = error.toString();
+    } finally {
+      _isSummaryLoading = false;
+      notifyListeners();
     }
   }
 
   Sale? getSaleById(String id) {
-    try {
-      return _sales.firstWhere((s) => s.id == id);
-    } catch (_) {
-      return null;
-    }
+    return _sales.where((sale) => sale.id == id).firstOrNull;
   }
 
-  List<Sale> getSalesByDateRange(DateTime start, DateTime end) {
-    return _sales.where((s) {
-      return s.createdAt.isAfter(start) && s.createdAt.isBefore(end);
-    }).toList();
-  }
+  double getTodayRevenue() => _summary.todayRevenue;
+  double getWeekRevenue() => _summary.weekRevenue;
+  double getMonthRevenue() => _summary.monthRevenue;
+  int getTodaySalesCount() => _summary.todaySalesCount;
+  int getWeekSalesCount() => _summary.weekSalesCount;
+  int getMonthSalesCount() => _summary.monthSalesCount;
 
-  List<Sale> getTodaySales() {
-    final now = DateTime.now();
-    final startOfDay = DateTime(now.year, now.month, now.day);
-    final endOfDay = startOfDay.add(const Duration(days: 1));
-    return getSalesByDateRange(startOfDay, endOfDay);
-  }
-
-  List<Sale> getThisWeekSales() {
-    final now = DateTime.now();
-    final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
-    final start = DateTime(
-      startOfWeek.year,
-      startOfWeek.month,
-      startOfWeek.day,
-    );
-    return getSalesByDateRange(start, now.add(const Duration(days: 1)));
-  }
-
-  List<Sale> getThisMonthSales() {
-    final now = DateTime.now();
-    final startOfMonth = DateTime(now.year, now.month, 1);
-    return getSalesByDateRange(startOfMonth, now.add(const Duration(days: 1)));
-  }
-
-  double getTodayRevenue() {
-    return getTodaySales().fold(0, (sum, sale) => sum + sale.totalAmount);
-  }
-
-  double getWeekRevenue() {
-    return getThisWeekSales().fold(0, (sum, sale) => sum + sale.totalAmount);
-  }
-
-  double getMonthRevenue() {
-    return getThisMonthSales().fold(0, (sum, sale) => sum + sale.totalAmount);
-  }
-
-  int getTodaySalesCount() {
-    return getTodaySales().length;
-  }
-
-  int getWeekSalesCount() {
-    return getThisWeekSales().length;
-  }
-
-  int getMonthSalesCount() {
-    return getThisMonthSales().length;
-  }
-
-  List<MapEntry<String, int>> getTopSellingProducts({int limit = 5}) {
-    final productCounts = <String, int>{};
-
-    for (final sale in _sales) {
-      for (final item in sale.items) {
-        if (item.isOtherAmount) continue;
-        final key = '${item.productName} (${item.unitPrice})';
-        productCounts[key] = (productCounts[key] ?? 0) + item.quantity;
-      }
-    }
-
-    final sorted = productCounts.entries.toList()
-      ..sort((a, b) => b.value.compareTo(a.value));
-
-    return sorted.take(limit).toList();
-  }
-
-  List<Sale> searchSales(String query) {
-    if (query.isEmpty) return _sales;
-    return _sales.where((s) {
-      return s.saleNumber.toString().contains(query) ||
-          s.items.any(
-            (item) =>
-                item.productName.toLowerCase().contains(query.toLowerCase()),
-          );
-    }).toList();
+  List<TopSellingProduct> getTopSellingProducts() {
+    return _summary.topProducts;
   }
 
   Future<void> deleteSale(String id) async {
+    _error = null;
     try {
-      final db = await DatabaseHelper().database;
-      await db.delete('sale_items', where: 'saleId = ?', whereArgs: [id]);
-      await db.delete('sales', where: 'id = ?', whereArgs: [id]);
-      _sales.removeWhere((s) => s.id == id);
-      notifyListeners();
-    } catch (e) {
-      _error = e.toString();
+      await _repository.deleteSale(id);
+      await loadSales();
+    } catch (error) {
+      _error = error.toString();
       notifyListeners();
     }
   }

@@ -1,16 +1,15 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_icons.dart';
-import '../../core/utils/page_transitions.dart';
 import '../../data/models/sale.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/sales_provider.dart';
 import '../../providers/settings_provider.dart';
-import '../../services/receipt_share.dart';
 import '../../widgets/common/empty_state.dart';
 import '../../widgets/common/shimmer_loading.dart';
-import '../../widgets/common/staggered_entrance.dart';
-import 'sale_detail_screen.dart';
+import 'sales_day_group.dart';
 
 class SalesHistoryScreen extends StatefulWidget {
   const SalesHistoryScreen({super.key});
@@ -21,25 +20,54 @@ class SalesHistoryScreen extends StatefulWidget {
 
 class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
   final TextEditingController _searchController = TextEditingController();
-  String _searchQuery = '';
+  final ScrollController _scrollController = ScrollController();
+  Timer? _searchDebounce;
+  bool _initialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_loadMoreIfNeeded);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _searchController.text = context.read<SalesProvider>().searchQuery;
+    _initialized = true;
+  }
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
+    _scrollController
+      ..removeListener(_loadMoreIfNeeded)
+      ..dispose();
     super.dispose();
+  }
+
+  void _loadMoreIfNeeded() {
+    if (_scrollController.position.extentAfter < 400) {
+      context.read<SalesProvider>().loadMoreSales();
+    }
+  }
+
+  void _onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) context.read<SalesProvider>().searchSales(value);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final formatCurrency =
-        context.read<SettingsProvider>().formatCurrency;
+    final formatCurrency = context.read<SettingsProvider>().formatCurrency;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.salesTitle),
-      ),
+      appBar: AppBar(title: Text(l10n.salesTitle)),
       body: Column(
         children: [
           Padding(
@@ -51,11 +79,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                 prefixIcon: const Icon(AppIcons.search),
                 isDense: true,
               ),
-              onChanged: (value) {
-                setState(() {
-                  _searchQuery = value;
-                });
-              },
+              onChanged: _onSearchChanged,
             ),
           ),
           Expanded(
@@ -65,11 +89,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                   return const ShimmerCardList();
                 }
 
-                var sales = salesProvider.sales;
-
-                if (_searchQuery.isNotEmpty) {
-                  sales = salesProvider.searchSales(_searchQuery);
-                }
+                final sales = salesProvider.sales;
 
                 if (sales.isEmpty) {
                   return EmptyState(
@@ -80,69 +100,29 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
 
                 final groupedSales = _groupSalesByDate(sales);
 
-                return ListView.builder(
-                  padding: const EdgeInsets.all(8),
-                  itemCount: groupedSales.length,
-                  itemBuilder: (context, index) {
-                    final dateKey = groupedSales.keys.elementAt(index);
-                    final daySales = groupedSales[dateKey]!;
+                return RefreshIndicator(
+                  onRefresh: salesProvider.loadSales,
+                  child: ListView.builder(
+                    controller: _scrollController,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(8),
+                    itemCount:
+                        groupedSales.length +
+                        (salesProvider.isLoadingMore ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (index == groupedSales.length) {
+                        return const SalesPageLoadingIndicator();
+                      }
+                      final dateKey = groupedSales.keys.elementAt(index);
+                      final daySales = groupedSales[dateKey]!;
 
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          child: Text(
-                            _formatDateHeader(context, dateKey),
-                            style: theme.textTheme.titleSmall?.copyWith(
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                        ),
-                        for (var i = 0; i < daySales.length; i++)
-                          StaggeredEntrance(
-                            index: i,
-                            child: Card(
-                              child: ListTile(
-                                leading: CircleAvatar(
-                                  child: Text('#${daySales[i].saleNumber}'),
-                                ),
-                                title: Text(
-                                  l10n.saleNumber(daySales[i].saleNumber),
-                                ),
-                                subtitle: Text(
-                                  '${daySales[i].items.length} ${l10n.saleItems.toLowerCase()}',
-                                ),
-                                trailing: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      formatCurrency(daySales[i].totalAmount),
-                                      style: theme.textTheme.titleMedium?.copyWith(
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(AppIcons.share),
-                                      tooltip: l10n.shareReceipt,
-                                      onPressed: () =>
-                                          shareReceipt(context, daySales[i]),
-                                    ),
-                                  ],
-                                ),
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    fadeSlideRoute((_) =>
-                                        SaleDetailScreen(sale: daySales[i])),
-                                  );
-                                },
-                              ),
-                            ),
-                          ),
-                      ],
-                    );
-                  },
+                      return SalesDayGroup(
+                        dateLabel: _formatDateHeader(context, dateKey),
+                        sales: daySales,
+                        formatCurrency: formatCurrency,
+                      );
+                    },
+                  ),
                 );
               },
             ),

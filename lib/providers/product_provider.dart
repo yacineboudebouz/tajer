@@ -1,127 +1,135 @@
 import 'package:flutter/material.dart';
 import 'package:uuid/uuid.dart';
-import '../data/models/product.dart';
+
 import '../data/models/enums.dart';
-import '../data/datasources/database_helper.dart';
+import '../data/models/product.dart';
+import '../data/repositories/product_repository.dart';
 
 class ProductProvider extends ChangeNotifier {
+  static const int pageSize = 50;
+
+  final ProductRepository _repository;
   List<Product> _products = [];
   bool _isLoading = false;
+  bool _isLoadingMore = false;
+  bool _hasMore = true;
   String? _error;
   String _searchQuery = '';
   String? _categoryFilter;
   ProductSortType _sortType = ProductSortType.recentlyAdded;
   bool _showFavoritesOnly = false;
+  int _requestId = 0;
 
-  List<Product> get products => _filteredProducts;
+  ProductProvider({ProductRepository? repository})
+    : _repository = repository ?? ProductRepository() {
+    loadProducts();
+  }
+
+  List<Product> get products => List.unmodifiable(_products);
   bool get isLoading => _isLoading;
+  bool get isLoadingMore => _isLoadingMore;
+  bool get hasMore => _hasMore;
   String? get error => _error;
   String get searchQuery => _searchQuery;
   String? get categoryFilter => _categoryFilter;
   ProductSortType get sortType => _sortType;
   bool get showFavoritesOnly => _showFavoritesOnly;
 
-  List<Product> get _filteredProducts {
-    var filtered = List<Product>.from(_products);
-
-    if (_searchQuery.isNotEmpty) {
-      filtered = filtered
-          .where((p) =>
-              p.name.toLowerCase().contains(_searchQuery.toLowerCase()) ||
-              (p.barcode?.toLowerCase().contains(_searchQuery.toLowerCase()) ??
-                  false))
-          .toList();
-    }
-
-    if (_categoryFilter != null) {
-      filtered = filtered.where((p) => p.categoryId == _categoryFilter).toList();
-    }
-
-    if (_showFavoritesOnly) {
-      filtered = filtered.where((p) => p.isFavorite).toList();
-    }
-
-    switch (_sortType) {
-      case ProductSortType.name:
-        filtered.sort((a, b) => a.name.compareTo(b.name));
-        break;
-      case ProductSortType.priceAsc:
-        filtered.sort((a, b) => a.price.compareTo(b.price));
-        break;
-      case ProductSortType.priceDesc:
-        filtered.sort((a, b) => b.price.compareTo(a.price));
-        break;
-      case ProductSortType.recentlyAdded:
-        filtered.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-        break;
-    }
-
-    return filtered;
-  }
-
-  ProductProvider() {
-    loadProducts();
-  }
-
   Future<void> loadProducts() async {
+    final requestId = ++_requestId;
     _isLoading = true;
+    _isLoadingMore = false;
     _error = null;
     notifyListeners();
 
     try {
-      final db = await DatabaseHelper().database;
-      final result = await db.query('products', orderBy: 'createdAt DESC');
-      _products = result.map((e) => Product.fromJson(e)).toList();
-    } catch (e) {
-      _error = e.toString();
+      final page = await _repository.fetchProducts(
+        limit: pageSize,
+        offset: 0,
+        searchQuery: _searchQuery,
+        categoryId: _categoryFilter,
+        favoritesOnly: _showFavoritesOnly,
+        sortType: _sortType,
+      );
+      if (requestId != _requestId) return;
+      _products = page.items;
+      _hasMore = page.hasMore;
+    } catch (error) {
+      if (requestId == _requestId) _error = error.toString();
+    } finally {
+      if (requestId == _requestId) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
-
-    _isLoading = false;
-    notifyListeners();
   }
 
-  void setSearchQuery(String query) {
-    _searchQuery = query;
+  Future<void> loadMoreProducts() async {
+    if (_isLoading || _isLoadingMore || !_hasMore) return;
+    final requestId = _requestId;
+    _isLoadingMore = true;
     notifyListeners();
+
+    try {
+      final page = await _repository.fetchProducts(
+        limit: pageSize,
+        offset: _products.length,
+        searchQuery: _searchQuery,
+        categoryId: _categoryFilter,
+        favoritesOnly: _showFavoritesOnly,
+        sortType: _sortType,
+      );
+      if (requestId != _requestId) return;
+      _products.addAll(page.items);
+      _hasMore = page.hasMore;
+    } catch (error) {
+      if (requestId == _requestId) _error = error.toString();
+    } finally {
+      if (requestId == _requestId) {
+        _isLoadingMore = false;
+        notifyListeners();
+      }
+    }
   }
 
-  void setCategoryFilter(String? categoryId) {
+  Future<void> setSearchQuery(String query) async {
+    final normalized = query.trim();
+    if (_searchQuery == normalized) return;
+    _searchQuery = normalized;
+    await loadProducts();
+  }
+
+  Future<void> setCategoryFilter(String? categoryId) async {
+    if (_categoryFilter == categoryId) return;
     _categoryFilter = categoryId;
-    notifyListeners();
+    await loadProducts();
   }
 
-  void setSortType(ProductSortType type) {
+  Future<void> setSortType(ProductSortType type) async {
+    if (_sortType == type) return;
     _sortType = type;
-    notifyListeners();
+    await loadProducts();
   }
 
-  void toggleFavoritesOnly() {
+  Future<void> toggleFavoritesOnly() async {
     _showFavoritesOnly = !_showFavoritesOnly;
-    notifyListeners();
+    await loadProducts();
   }
 
-  void clearFilters() {
+  Future<void> clearFilters() async {
     _searchQuery = '';
     _categoryFilter = null;
     _sortType = ProductSortType.recentlyAdded;
     _showFavoritesOnly = false;
-    notifyListeners();
+    await loadProducts();
   }
 
   Product? getProductById(String id) {
-    try {
-      return _products.firstWhere((p) => p.id == id);
-    } catch (_) {
-      return null;
-    }
+    return _products.where((product) => product.id == id).firstOrNull;
   }
 
-  Product? getProductByBarcode(String barcode) {
-    try {
-      return _products.firstWhere((p) => p.barcode == barcode);
-    } catch (_) {
-      return null;
-    }
+  Future<Product?> getProductByBarcode(String barcode) {
+    return _repository.findByBarcode(barcode);
   }
 
   Future<void> addProduct({
@@ -133,6 +141,7 @@ class ProductProvider extends ChangeNotifier {
     int? stockQuantity,
     String? imagePath,
   }) async {
+    final now = DateTime.now();
     final product = Product(
       id: const Uuid().v4(),
       name: name,
@@ -142,75 +151,39 @@ class ProductProvider extends ChangeNotifier {
       categoryId: categoryId,
       stockQuantity: stockQuantity,
       imagePath: imagePath,
-      createdAt: DateTime.now(),
-      updatedAt: DateTime.now(),
+      createdAt: now,
+      updatedAt: now,
     );
 
-    try {
-      final db = await DatabaseHelper().database;
-      await db.insert('products', product.toJson());
-      _products.insert(0, product);
-      notifyListeners();
-    } catch (e) {
-      _error = e.toString();
-      notifyListeners();
-    }
+    await _runMutation(() => _repository.insert(product));
   }
 
   Future<void> updateProduct(Product product) async {
     final updated = product.copyWith(updatedAt: DateTime.now());
-
-    try {
-      final db = await DatabaseHelper().database;
-      await db.update(
-        'products',
-        updated.toJson(),
-        where: 'id = ?',
-        whereArgs: [product.id],
-      );
-      final index = _products.indexWhere((p) => p.id == product.id);
-      if (index != -1) {
-        _products[index] = updated;
-        notifyListeners();
-      }
-    } catch (e) {
-      _error = e.toString();
-      notifyListeners();
-    }
+    await _runMutation(() => _repository.update(updated));
   }
 
   Future<void> deleteProduct(String id) async {
-    try {
-      final db = await DatabaseHelper().database;
-      await db.delete('products', where: 'id = ?', whereArgs: [id]);
-      _products.removeWhere((p) => p.id == id);
-      notifyListeners();
-    } catch (e) {
-      _error = e.toString();
-      notifyListeners();
-    }
+    await _runMutation(() => _repository.delete(id));
   }
 
   Future<void> toggleFavorite(String id) async {
-    final product = getProductById(id);
+    final product = await _findProduct(id);
     if (product == null) return;
-
-    final updated = product.copyWith(
-      isFavorite: !product.isFavorite,
-      updatedAt: DateTime.now(),
+    await updateProduct(
+      product.copyWith(
+        isFavorite: !product.isFavorite,
+        updatedAt: DateTime.now(),
+      ),
     );
-
-    await updateProduct(updated);
   }
 
   Future<void> duplicateProduct(String id) async {
-    final product = getProductById(id);
+    final product = await _findProduct(id);
     if (product == null) return;
-
     await addProduct(
       name: '${product.name} (Copy)',
       price: product.price,
-      barcode: null,
       description: product.description,
       categoryId: product.categoryId,
       stockQuantity: product.stockQuantity,
@@ -219,30 +192,33 @@ class ProductProvider extends ChangeNotifier {
   }
 
   Future<void> updatePrice(String id, double price) async {
-    final product = getProductById(id);
+    final product = await _findProduct(id);
     if (product == null) return;
-
-    final updated = product.copyWith(
-      price: price,
-      updatedAt: DateTime.now(),
-    );
-
-    await updateProduct(updated);
+    await updateProduct(product.copyWith(price: price));
   }
 
   List<Product> getFavoriteProducts() {
-    return _products.where((p) => p.isFavorite).toList();
+    return _products.where((product) => product.isFavorite).toList();
   }
 
   Future<void> updateStock(String id, int quantity) async {
-    final product = getProductById(id);
+    final product = await _findProduct(id);
     if (product == null) return;
+    await updateProduct(product.copyWith(stockQuantity: quantity));
+  }
 
-    final updated = product.copyWith(
-      stockQuantity: quantity,
-      updatedAt: DateTime.now(),
-    );
+  Future<Product?> _findProduct(String id) async {
+    return getProductById(id) ?? await _repository.findById(id);
+  }
 
-    await updateProduct(updated);
+  Future<void> _runMutation(Future<void> Function() mutation) async {
+    _error = null;
+    try {
+      await mutation();
+      await loadProducts();
+    } catch (error) {
+      _error = error.toString();
+      notifyListeners();
+    }
   }
 }

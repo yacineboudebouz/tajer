@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/theme/app_icons.dart';
+import '../../data/models/sales_summary.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/sales_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../widgets/common/animated_counter.dart';
 import '../../widgets/common/empty_state.dart';
+import '../../widgets/common/loading_indicator.dart';
 
 class StatisticsScreen extends StatelessWidget {
   const StatisticsScreen({super.key});
@@ -14,18 +16,17 @@ class StatisticsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final formatCurrency =
-        context.read<SettingsProvider>().formatCurrency;
+    final formatCurrency = context.read<SettingsProvider>().formatCurrency;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(l10n.statistics),
-      ),
+      appBar: AppBar(title: Text(l10n.statistics)),
       body: Consumer<SalesProvider>(
         builder: (context, salesProvider, _) {
-          final hasSales = salesProvider.sales.isNotEmpty;
+          if (salesProvider.isSummaryLoading && !salesProvider.hasSales) {
+            return const LoadingIndicator();
+          }
 
-          if (!hasSales) {
+          if (!salesProvider.hasSales) {
             return EmptyState(
               icon: AppIcons.statistics,
               message: l10n.noStatistics,
@@ -67,10 +68,7 @@ class StatisticsScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 24),
-                Text(
-                  l10n.salesCount,
-                  style: theme.textTheme.titleMedium,
-                ),
+                Text(l10n.salesCount, style: theme.textTheme.titleMedium),
                 const SizedBox(height: 12),
                 Row(
                   children: [
@@ -100,10 +98,7 @@ class StatisticsScreen extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 24),
-                Text(
-                  l10n.topProducts,
-                  style: theme.textTheme.titleMedium,
-                ),
+                Text(l10n.topProducts, style: theme.textTheme.titleMedium),
                 const SizedBox(height: 12),
                 _TopProductsList(
                   products: salesProvider.getTopSellingProducts(),
@@ -123,13 +118,15 @@ class _RevenueCard extends StatelessWidget {
   final Color color;
 
   const _RevenueCard({
-    required this.title, required this.amount, required this.color});
+    required this.title,
+    required this.amount,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final formatCurrency =
-        context.read<SettingsProvider>().formatCurrency;
+    final formatCurrency = context.read<SettingsProvider>().formatCurrency;
 
     return Card(
       child: Padding(
@@ -167,7 +164,12 @@ class _StatCard extends StatelessWidget {
   final Color color;
 
   const _StatCard({
-    required this.title, required this.value, required this.formatter, required this.subtitle, required this.color});
+    required this.title,
+    required this.value,
+    required this.formatter,
+    required this.subtitle,
+    required this.color,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -249,7 +251,7 @@ class _CountCard extends StatelessWidget {
 }
 
 class _TopProductsList extends StatelessWidget {
-  final List<MapEntry<String, int>> products;
+  final List<TopSellingProduct> products;
 
   const _TopProductsList({required this.products});
 
@@ -277,12 +279,10 @@ class _TopProductsList extends StatelessWidget {
         itemBuilder: (context, index) {
           final product = products[index];
           return ListTile(
-            leading: CircleAvatar(
-              child: Text('${index + 1}'),
-            ),
-            title: Text(product.key.split(' (')[0]),
+            leading: CircleAvatar(child: Text('${index + 1}')),
+            title: Text(product.name),
             trailing: Text(
-              l10n.soldCount(product.value),
+              l10n.soldCount(product.quantity),
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.bold,
               ),

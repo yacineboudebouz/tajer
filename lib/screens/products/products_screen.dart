@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -23,19 +25,56 @@ class ProductsScreen extends StatefulWidget {
 
 class _ProductsScreenState extends State<ProductsScreen> {
   final TextEditingController _searchController = TextEditingController();
-  String _searchQuery = '';
-  String? _selectedCategoryId;
-  bool _showFavoritesOnly = false;
+  final ScrollController _scrollController = ScrollController();
+  Timer? _searchDebounce;
+  bool _initialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController.addListener(_loadMoreIfNeeded);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_initialized) return;
+    _searchController.text = context.read<ProductProvider>().searchQuery;
+    _initialized = true;
+  }
 
   @override
   void dispose() {
+    _searchDebounce?.cancel();
     _searchController.dispose();
+    _scrollController
+      ..removeListener(_loadMoreIfNeeded)
+      ..dispose();
     super.dispose();
+  }
+
+  void _loadMoreIfNeeded() {
+    if (_scrollController.position.extentAfter < 400) {
+      context.read<ProductProvider>().loadMoreProducts();
+    }
+  }
+
+  void _onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) context.read<ProductProvider>().setSearchQuery(value);
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final favoritesOnly = context.select<ProductProvider, bool>(
+      (provider) => provider.showFavoritesOnly,
+    );
+    final selectedCategoryId = context.select<ProductProvider, String?>(
+      (provider) => provider.categoryFilter,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -44,12 +83,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
           IconButton(
             icon: Icon(
               AppIcons.favorite,
+              color: favoritesOnly
+                  ? Theme.of(context).colorScheme.tertiary
+                  : null,
             ),
-            onPressed: () {
-              setState(() {
-                _showFavoritesOnly = !_showFavoritesOnly;
-              });
-            },
+            onPressed: context.read<ProductProvider>().toggleFavoritesOnly,
           ),
         ],
       ),
@@ -64,20 +102,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 prefixIcon: const Icon(AppIcons.search),
                 isDense: true,
               ),
-              onChanged: (value) {
-                setState(() {
-                  _searchQuery = value;
-                });
-              },
+              onChanged: _onSearchChanged,
             ),
           ),
           _CategoryChips(
-            selectedCategoryId: _selectedCategoryId,
-            onCategorySelected: (id) {
-              setState(() {
-                _selectedCategoryId = id;
-              });
-            },
+            selectedCategoryId: selectedCategoryId,
+            onCategorySelected: context
+                .read<ProductProvider>()
+                .setCategoryFilter,
           ),
           Expanded(
             child: Consumer<ProductProvider>(
@@ -86,27 +118,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   return const ShimmerCardList();
                 }
 
-                var products = productProvider.products;
-
-                if (_searchQuery.isNotEmpty) {
-                  products = products
-                      .where(
-                        (p) => p.name.toLowerCase().contains(
-                          _searchQuery.toLowerCase(),
-                        ),
-                      )
-                      .toList();
-                }
-
-                if (_selectedCategoryId != null) {
-                  products = products
-                      .where((p) => p.categoryId == _selectedCategoryId)
-                      .toList();
-                }
-
-                if (_showFavoritesOnly) {
-                  products = products.where((p) => p.isFavorite).toList();
-                }
+                final products = productProvider.products;
 
                 if (products.isEmpty) {
                   return EmptyState(
@@ -117,22 +129,33 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   );
                 }
 
-                return ListView.builder(
-                  padding: const EdgeInsets.all(8),
-                  itemCount: products.length,
-                  itemBuilder: (context, index) {
-                    final product = products[index];
-                    return StaggeredEntrance(
-                      index: index,
-                      child: _ProductListTile(
-                        product: product,
-                        onEdit: () => _showEditProductDialog(context, product),
-                        onDuplicate: () =>
-                            productProvider.duplicateProduct(product.id),
-                        onDelete: () => _confirmDelete(context, product.id),
-                      ),
-                    );
-                  },
+                return RefreshIndicator(
+                  onRefresh: productProvider.loadProducts,
+                  child: ListView.builder(
+                    controller: _scrollController,
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.all(8),
+                    itemCount:
+                        products.length +
+                        (productProvider.isLoadingMore ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (index == products.length) {
+                        return const _PageLoadingIndicator();
+                      }
+                      final product = products[index];
+                      return StaggeredEntrance(
+                        index: index,
+                        child: _ProductListTile(
+                          product: product,
+                          onEdit: () =>
+                              _showEditProductDialog(context, product),
+                          onDuplicate: () =>
+                              productProvider.duplicateProduct(product.id),
+                          onDelete: () => _confirmDelete(context, product.id),
+                        ),
+                      );
+                    },
+                  ),
                 );
               },
             ),
@@ -147,10 +170,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   void _showAddProductDialog() {
-    Navigator.push(
-      context,
-      fadeSlideRoute((_) => const ProductFormScreen()),
-    );
+    Navigator.push(context, fadeSlideRoute((_) => const ProductFormScreen()));
   }
 
   void _showEditProductDialog(BuildContext context, Product product) {
@@ -182,6 +202,18 @@ class _ProductsScreenState extends State<ProductsScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _PageLoadingIndicator extends StatelessWidget {
+  const _PageLoadingIndicator();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Padding(
+      padding: EdgeInsets.all(16),
+      child: Center(child: CircularProgressIndicator()),
     );
   }
 }
@@ -251,8 +283,10 @@ class _ProductListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final currencySymbol =
-        context.read<SettingsProvider>().settings.currencySymbol;
+    final currencySymbol = context
+        .read<SettingsProvider>()
+        .settings
+        .currencySymbol;
 
     return Card(
       child: ListTile(

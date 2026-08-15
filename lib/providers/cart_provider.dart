@@ -6,8 +6,10 @@ import '../data/models/product.dart';
 import '../data/models/enums.dart';
 import '../core/constants/app_constants.dart';
 import '../data/datasources/database_helper.dart';
+import '../data/repositories/cart_repository.dart';
 
 class CartProvider extends ChangeNotifier {
+  final CartRepository _repository;
   List<Cart> _carts = [];
   String? _activeCartId;
   bool _isLoading = false;
@@ -20,7 +22,8 @@ class CartProvider extends ChangeNotifier {
 
   int get cartCount => carts.length;
 
-  CartProvider() {
+  CartProvider({CartRepository? repository})
+    : _repository = repository ?? CartRepository() {
     loadCarts();
   }
 
@@ -29,26 +32,10 @@ class CartProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      final db = await DatabaseHelper().database;
-      final cartResults = await db.query('carts', orderBy: 'createdAt DESC');
-
-      _carts = [];
-      for (final cartJson in cartResults) {
-        final cartId = cartJson['id'] as String;
-        final itemResults = await db.query(
-          'cart_items',
-          where: 'cartId = ?',
-          whereArgs: [cartId],
-        );
-        final items = itemResults.map((e) => CartItem.fromJson(e)).toList();
-        _carts.add(Cart.fromJson(cartJson, items: items));
-      }
-
-      if (_activeCartId == null && _carts.isNotEmpty) {
-        final activeCarts = _carts.where((c) => c.status == CartStatus.active);
-        if (activeCarts.isNotEmpty) {
-          _activeCartId = activeCarts.first.id;
-        }
+      _carts = await _repository.fetchActiveCarts();
+      final activeStillExists = _carts.any((cart) => cart.id == _activeCartId);
+      if (!activeStillExists) {
+        _activeCartId = _carts.firstOrNull?.id;
       }
     } catch (_) {}
 
@@ -307,13 +294,10 @@ class CartProvider extends ChangeNotifier {
         where: 'id = ?',
         whereArgs: [cartId],
       );
-      _carts[index] = updated;
+      _carts.removeAt(index);
 
       if (_activeCartId == cartId) {
-        final activeCarts = _carts.where(
-          (c) => c.id != cartId && c.status == CartStatus.active,
-        );
-        _activeCartId = activeCarts.isNotEmpty ? activeCarts.first.id : null;
+        _activeCartId = _carts.firstOrNull?.id;
       }
       notifyListeners();
     } catch (_) {}
