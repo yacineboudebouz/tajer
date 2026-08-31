@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'core/utils/animation_utils.dart';
 import 'l10n/app_localizations.dart';
 
+import 'core/constants/app_constants.dart';
 import 'core/theme/app_theme.dart';
 import 'screens/dashboard/dashboard_screen.dart';
 import 'screens/settings/pin_screen.dart';
@@ -19,11 +20,11 @@ import 'providers/backup_provider.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(const SellScanApp());
+  runApp(const TajerApp());
 }
 
-class SellScanApp extends StatelessWidget {
-  const SellScanApp({super.key});
+class TajerApp extends StatelessWidget {
+  const TajerApp({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +59,9 @@ class _AppViewState extends State<_AppView> {
     return Consumer3<LocaleProvider, ThemeProvider, SettingsProvider>(
       builder: (context, localeProvider, themeProvider, settingsProvider, _) {
         final settings = settingsProvider.settings;
+        final fontFamily = localeProvider.locale.languageCode == 'ar'
+            ? AppConstants.arabicFontFamily
+            : AppConstants.latinFontFamily;
         final gate =
             !settingsProvider.isLoading && settings.hasPin && !_unlocked;
 
@@ -79,7 +83,7 @@ class _AppViewState extends State<_AppView> {
         };
 
         return MaterialApp(
-          title: 'Sell Scan',
+          title: 'Tajer',
           debugShowCheckedModeBanner: false,
           locale: localeProvider.locale,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -89,8 +93,8 @@ class _AppViewState extends State<_AppView> {
             GlobalWidgetsLocalizations.delegate,
             GlobalCupertinoLocalizations.delegate,
           ],
-          theme: AppTheme.lightTheme(),
-          darkTheme: AppTheme.darkTheme(),
+          theme: AppTheme.lightTheme(fontFamily: fontFamily),
+          darkTheme: AppTheme.darkTheme(fontFamily: fontFamily),
           themeMode: themeProvider.themeMode,
           home: AnimatedSwitcher(
             duration: context.reduceMotion ? Duration.zero : AppDurations.slow,

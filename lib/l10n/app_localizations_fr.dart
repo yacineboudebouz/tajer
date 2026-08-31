@@ -9,7 +9,7 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
-  String get appTitle => 'Sell Scan';
+  String get appTitle => 'Tajer';
 
   @override
   String get splashTagline => 'Scannez. Vendez. Suivez.';
@@ -31,6 +31,29 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get statistics => 'Statistiques';
+
+  @override
+  String get allTimeSales => 'Transactions totales';
+
+  @override
+  String saleCountLabel(int count) {
+    return '$count ventes';
+  }
+
+  @override
+  String get dailyRevenue => 'Chiffre d’affaires quotidien';
+
+  @override
+  String get lastSevenDays => '7 derniers jours';
+
+  @override
+  String get averageSale => 'Panier moyen';
+
+  @override
+  String get salesToday => 'Ventes aujourd’hui';
+
+  @override
+  String get refreshData => 'Actualiser les données';
 
   @override
   String get settings => 'Paramètres';

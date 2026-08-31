@@ -103,7 +103,7 @@ abstract class AppLocalizations {
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:
-  /// **'Sell Scan'**
+  /// **'Tajer'**
   String get appTitle;
 
   /// No description provided for @splashTagline.
@@ -147,6 +147,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Statistics'**
   String get statistics;
+
+  /// No description provided for @allTimeSales.
+  ///
+  /// In en, this message translates to:
+  /// **'All-time transactions'**
+  String get allTimeSales;
+
+  /// No description provided for @saleCountLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} sales'**
+  String saleCountLabel(int count);
+
+  /// No description provided for @dailyRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily revenue'**
+  String get dailyRevenue;
+
+  /// No description provided for @lastSevenDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get lastSevenDays;
+
+  /// No description provided for @averageSale.
+  ///
+  /// In en, this message translates to:
+  /// **'Average sale'**
+  String get averageSale;
+
+  /// No description provided for @salesToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales today'**
+  String get salesToday;
+
+  /// No description provided for @refreshData.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh data'**
+  String get refreshData;
 
   /// No description provided for @settings.
   ///

@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Sell Scan",
+  "appTitle": "Tajer",
   "splashTagline": "Scan. Sell. Track.",
   "dashboard": "Dashboard",
   "quickActions": "Quick Actions",
@@ -8,6 +8,20 @@
   "products": "Products",
   "sales": "Sales",
   "statistics": "Statistics",
+  "allTimeSales": "All-time transactions",
+  "saleCountLabel": "{count} sales",
+  "@saleCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRevenue": "Daily revenue",
+  "lastSevenDays": "Last 7 days",
+  "averageSale": "Average sale",
+  "salesToday": "Sales today",
+  "refreshData": "Refresh data",
   "settings": "Settings",
   "search": "Search",
   "searchProducts": "Search products...",

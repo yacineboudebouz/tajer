@@ -100,6 +100,36 @@ class SalesRepository {
     );
     final aggregate = aggregateRows.first;
 
+    final chartStart = ranges.today.subtract(const Duration(days: 6));
+    final dailyRows = await db.rawQuery(
+      '''
+      SELECT SUBSTR(createdAt, 1, 10) AS saleDate,
+             COALESCE(SUM(totalAmount), 0) AS revenue,
+             COUNT(*) AS salesCount
+      FROM sales
+      WHERE status = ? AND createdAt >= ? AND createdAt < ?
+      GROUP BY SUBSTR(createdAt, 1, 10)
+      ORDER BY saleDate ASC
+    ''',
+      [
+        SaleStatus.completed.index,
+        chartStart.toIso8601String(),
+        ranges.tomorrowStart,
+      ],
+    );
+    final dailyByDate = {
+      for (final row in dailyRows) row['saleDate'] as String: row,
+    };
+    final dailySales = List.generate(7, (index) {
+      final date = chartStart.add(Duration(days: index));
+      final row = dailyByDate[_dateKey(date)];
+      return DailySalesPoint(
+        date: date,
+        revenue: (row?['revenue'] as num?)?.toDouble() ?? 0,
+        salesCount: (row?['salesCount'] as num?)?.toInt() ?? 0,
+      );
+    });
+
     final topRows = await db.rawQuery(
       '''
       SELECT si.productName, SUM(si.quantity) AS quantity
@@ -132,6 +162,7 @@ class SalesRepository {
       monthSalesCount: (aggregate['monthCount'] as num).toInt(),
       totalSalesCount: (aggregate['totalCount'] as num).toInt(),
       topProducts: topProducts,
+      dailySales: dailySales,
     );
   }
 
@@ -209,13 +240,20 @@ class SalesRepository {
   }
 }
 
+String _dateKey(DateTime date) {
+  String twoDigits(int value) => value.toString().padLeft(2, '0');
+  return '${date.year}-${twoDigits(date.month)}-${twoDigits(date.day)}';
+}
+
 class _DateRanges {
+  final DateTime today;
   final String todayStart;
   final String tomorrowStart;
   final String weekStart;
   final String monthStart;
 
   const _DateRanges({
+    required this.today,
     required this.todayStart,
     required this.tomorrowStart,
     required this.weekStart,
@@ -228,6 +266,7 @@ class _DateRanges {
     final week = today.subtract(Duration(days: now.weekday - 1));
     final month = DateTime(now.year, now.month);
     return _DateRanges(
+      today: today,
       todayStart: today.toIso8601String(),
       tomorrowStart: today.add(const Duration(days: 1)).toIso8601String(),
       weekStart: week.toIso8601String(),

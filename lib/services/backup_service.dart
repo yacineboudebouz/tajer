@@ -34,7 +34,7 @@ class BackupService {
   Future<String> createBackup() async {
     final db = await _dbHelper.database;
     final data = <String, dynamic>{
-      'app': 'sell_scan',
+      'app': 'tajer',
       'version': 1,
       'createdAt': DateTime.now().toIso8601String(),
       'categories': await db.query('categories'),
@@ -43,8 +43,11 @@ class BackupService {
       'cartItems': await db.query('cart_items'),
       'sales': await db.query('sales'),
       'saleItems': await db.query('sale_items'),
-      'settings': (await db.query('settings', where: 'id = ?', whereArgs: [1]))
-          .firstOrNull,
+      'settings': (await db.query(
+        'settings',
+        where: 'id = ?',
+        whereArgs: [1],
+      )).firstOrNull,
     };
 
     final dir = await getApplicationDocumentsDirectory();
@@ -68,13 +71,24 @@ class BackupService {
         final product = _toProduct(Map<String, dynamic>.from(raw as Map));
         final existing = replace
             ? <Map<String, Object?>>[]
-            : await txn.query('products', where: 'id = ?', whereArgs: [product.id]);
+            : await txn.query(
+                'products',
+                where: 'id = ?',
+                whereArgs: [product.id],
+              );
         if (existing.isNotEmpty) {
-          await txn.update('products', product.toJson(),
-              where: 'id = ?', whereArgs: [product.id]);
+          await txn.update(
+            'products',
+            product.toJson(),
+            where: 'id = ?',
+            whereArgs: [product.id],
+          );
         } else {
-          await txn.insert('products', product.toJson(),
-              conflictAlgorithm: ConflictAlgorithm.replace);
+          await txn.insert(
+            'products',
+            product.toJson(),
+            conflictAlgorithm: ConflictAlgorithm.replace,
+          );
         }
         count++;
       }
@@ -108,7 +122,10 @@ class BackupService {
       final settings = data['settings'];
       if (settings is Map) {
         await txn.delete('settings');
-        await txn.insert('settings', {'id': 1, ...Map<String, dynamic>.from(settings)});
+        await txn.insert('settings', {
+          'id': 1,
+          ...Map<String, dynamic>.from(settings),
+        });
       }
     });
   }
@@ -119,9 +136,15 @@ class BackupService {
     final files = dir
         .listSync()
         .whereType<File>()
-        .where((f) => basename(f.path).startsWith('backup_') && f.path.endsWith('.json'))
+        .where(
+          (f) =>
+              basename(f.path).startsWith('backup_') &&
+              f.path.endsWith('.json'),
+        )
         .toList();
-    files.sort((a, b) => b.statSync().modified.compareTo(a.statSync().modified));
+    files.sort(
+      (a, b) => b.statSync().modified.compareTo(a.statSync().modified),
+    );
     return files;
   }
 
@@ -135,8 +158,11 @@ class BackupService {
     if (rows is! List) return;
     for (final row in rows) {
       if (row is Map) {
-        await txn.insert(table, Map<String, dynamic>.from(row),
-            conflictAlgorithm: ConflictAlgorithm.replace);
+        await txn.insert(
+          table,
+          Map<String, dynamic>.from(row),
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
       }
     }
   }
@@ -144,7 +170,8 @@ class BackupService {
   /// Builds a [Product] from either a full export map or a minimal
   /// `{name, price, barcode?}` map (as in the spec example).
   Product _toProduct(Map<String, dynamic> m) {
-    final hasFull = m['id'] is String &&
+    final hasFull =
+        m['id'] is String &&
         m['createdAt'] is String &&
         m['updatedAt'] is String;
     if (hasFull) return Product.fromJson(m);

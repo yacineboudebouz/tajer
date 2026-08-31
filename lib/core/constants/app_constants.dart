@@ -1,7 +1,9 @@
 class AppConstants {
-  static const String appName = 'Sell Scan';
+  static const String appName = 'Tajer';
   static const String defaultCurrency = 'DA';
   static const String defaultLocale = 'en';
+  static const String latinFontFamily = 'ProzaLibre';
+  static const String arabicFontFamily = 'Cairo';
   static const String manualOtherProductId = 'manual_other';
 
   static const int maxProductNameLength = 100;

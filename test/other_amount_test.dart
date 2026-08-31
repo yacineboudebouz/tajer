@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:sell_scan/core/constants/app_constants.dart';
-import 'package:sell_scan/data/models/cart.dart';
-import 'package:sell_scan/data/models/cart_item.dart';
-import 'package:sell_scan/data/models/enums.dart';
-import 'package:sell_scan/data/models/sale_item.dart';
+import 'package:tajer/core/constants/app_constants.dart';
+import 'package:tajer/data/models/cart.dart';
+import 'package:tajer/data/models/cart_item.dart';
+import 'package:tajer/data/models/enums.dart';
+import 'package:tajer/data/models/sale_item.dart';
 
 void main() {
   group('Other amounts', () {

@@ -30,7 +30,7 @@ class ReceiptScreen extends StatelessWidget {
               sale: sale,
               shopName: settings.shopName.isNotEmpty
                   ? settings.shopName
-                  : 'Sell Scan',
+                  : 'Tajer',
               shopAddress: settings.shopAddress,
               shopPhone: settings.shopPhone,
               footer: settings.receiptFooter,

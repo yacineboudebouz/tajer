@@ -1,5 +1,5 @@
-name: sell_scan
-description: "Sell Scan - Mobile POS for Small Shops"
+name: tajer
+description: "Tajer - Mobile POS for Small Shops"
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -56,10 +56,10 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "sellscan.png"
+  image_path: "tajer.png"
   remove_alpha_ios: true
   adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "sellscan.png"
+  adaptive_icon_foreground: "tajer.png"
   min_sdk_version_android: 21
 
 flutter:
@@ -69,4 +69,51 @@ flutter:
   assets:
     - assets/beep.mp3
     - assets/fonts/
-    - sellscan.png
+    - tajer.png
+
+  fonts:
+    - family: ProzaLibre
+      fonts:
+        - asset: assets/fonts/Proza_Libre/ProzaLibre-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Proza_Libre/ProzaLibre-Italic.ttf
+          weight: 400
+          style: italic
+        - asset: assets/fonts/Proza_Libre/ProzaLibre-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Proza_Libre/ProzaLibre-MediumItalic.ttf
+          weight: 500
+          style: italic
+        - asset: assets/fonts/Proza_Libre/ProzaLibre-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Proza_Libre/ProzaLibre-SemiBoldItalic.ttf
+          weight: 600
+          style: italic
+        - asset: assets/fonts/Proza_Libre/ProzaLibre-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Proza_Libre/ProzaLibre-BoldItalic.ttf
+          weight: 700
+          style: italic
+        - asset: assets/fonts/Proza_Libre/ProzaLibre-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/Proza_Libre/ProzaLibre-ExtraBoldItalic.ttf
+          weight: 800
+          style: italic
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo/static/Cairo-ExtraLight.ttf
+          weight: 200
+        - asset: assets/fonts/Cairo/static/Cairo-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Cairo/static/Cairo-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Cairo/static/Cairo-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Cairo/static/Cairo-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Cairo/static/Cairo-Bold.ttf
+          weight: 700
+        - asset: assets/fonts/Cairo/static/Cairo-ExtraBold.ttf
+          weight: 800
+        - asset: assets/fonts/Cairo/static/Cairo-Black.ttf
+          weight: 900

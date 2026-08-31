@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get appTitle => 'Sell Scan';
+  String get appTitle => 'Tajer';
 
   @override
   String get splashTagline => 'امسح. بع. تابع.';
@@ -31,6 +31,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get statistics => 'الإحصائيات';
+
+  @override
+  String get allTimeSales => 'إجمالي العمليات';
+
+  @override
+  String saleCountLabel(int count) {
+    return '$count مبيعات';
+  }
+
+  @override
+  String get dailyRevenue => 'الإيرادات اليومية';
+
+  @override
+  String get lastSevenDays => 'آخر 7 أيام';
+
+  @override
+  String get averageSale => 'متوسط البيع';
+
+  @override
+  String get salesToday => 'مبيعات اليوم';
+
+  @override
+  String get refreshData => 'تحديث البيانات';
 
   @override
   String get settings => 'الإعدادات';

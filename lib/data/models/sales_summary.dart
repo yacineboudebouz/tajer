@@ -1,5 +1,20 @@
 import 'package:equatable/equatable.dart';
 
+class DailySalesPoint extends Equatable {
+  final DateTime date;
+  final double revenue;
+  final int salesCount;
+
+  const DailySalesPoint({
+    required this.date,
+    required this.revenue,
+    required this.salesCount,
+  });
+
+  @override
+  List<Object?> get props => [date, revenue, salesCount];
+}
+
 class TopSellingProduct extends Equatable {
   final String name;
   final int quantity;
@@ -19,6 +34,7 @@ class SalesSummary extends Equatable {
   final int monthSalesCount;
   final int totalSalesCount;
   final List<TopSellingProduct> topProducts;
+  final List<DailySalesPoint> dailySales;
 
   const SalesSummary({
     required this.todayRevenue,
@@ -29,6 +45,7 @@ class SalesSummary extends Equatable {
     required this.monthSalesCount,
     required this.totalSalesCount,
     required this.topProducts,
+    required this.dailySales,
   });
 
   static const empty = SalesSummary(
@@ -40,6 +57,7 @@ class SalesSummary extends Equatable {
     monthSalesCount: 0,
     totalSalesCount: 0,
     topProducts: [],
+    dailySales: [],
   );
 
   @override
@@ -52,5 +70,6 @@ class SalesSummary extends Equatable {
     monthSalesCount,
     totalSalesCount,
     topProducts,
+    dailySales,
   ];
 }

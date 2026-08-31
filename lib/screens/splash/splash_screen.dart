@@ -2,7 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../../core/theme/app_colors.dart';
 import '../../core/utils/animation_utils.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -12,9 +11,8 @@ import '../../l10n/app_localizations.dart';
 /// Motion timeline (all reduce-motion aware):
 ///  1. Soft brand gradient slowly drifts in the background.
 ///  2. Logo springs in with a scale + fade reveal.
-///  3. A ring pulses outward from the logo on a loop.
-///  4. Title slides up, then the tagline fades in.
-///  5. Refined staggered loader dots sit near the bottom.
+///  3. Title slides up, then the tagline fades in.
+///  4. Refined staggered loader dots sit near the bottom.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -59,11 +57,11 @@ class _SplashScreenState extends State<SplashScreen>
     );
     _titleSlide = Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero)
         .animate(
-      CurvedAnimation(
-        parent: _intro,
-        curve: const Interval(0.45, 0.7, curve: Curves.easeOutCubic),
-      ),
-    );
+          CurvedAnimation(
+            parent: _intro,
+            curve: const Interval(0.45, 0.7, curve: Curves.easeOutCubic),
+          ),
+        );
     _titleFade = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(
         parent: _intro,
@@ -112,8 +110,6 @@ class _SplashScreenState extends State<SplashScreen>
                     _LogoMark(
                       scale: _logoScale.value,
                       opacity: _logoFade.value,
-                      pulse: _pulse.value,
-                      ringColor: theme.colorScheme.primary,
                     ),
                     const SizedBox(height: 28),
                     SlideTransition(
@@ -184,93 +180,28 @@ class _AnimatedBackground extends StatelessWidget {
   }
 }
 
-/// Logo mark with a scale/fade reveal and a repeating pulse ring behind it.
+/// Logo artwork with a simple scale/fade reveal.
 class _LogoMark extends StatelessWidget {
   final double scale;
   final double opacity;
-  final double pulse;
-  final Color ringColor;
 
-  const _LogoMark({
-    required this.scale,
-    required this.opacity,
-    required this.pulse,
-    required this.ringColor,
-  });
+  const _LogoMark({required this.scale, required this.opacity});
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    const size = 132.0;
-
     return Opacity(
       opacity: opacity,
       child: Transform.scale(
         scale: scale,
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              CustomPaint(
-                size: const Size.square(size),
-                painter: _PulseRingPainter(color: ringColor, progress: pulse),
-              ),
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.surface.withValues(alpha: 0.85),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppColors.lightPrimary.withValues(alpha: 0.25),
-                      blurRadius: 24,
-                      offset: const Offset(0, 8),
-                    ),
-                  ],
-                ),
-                child: Image.asset(
-                  'sellscan.png',
-                  width: 88,
-                  height: 88,
-                  fit: BoxFit.contain,
-                ),
-              ),
-            ],
-          ),
+        child: Image.asset(
+          'tajer.png',
+          width: 132,
+          height: 132,
+          fit: BoxFit.contain,
         ),
       ),
     );
   }
-}
-
-/// Paints an expanding, fading ring based on [progress] (0..1).
-class _PulseRingPainter extends CustomPainter {
-  final Color color;
-  final double progress;
-
-  const _PulseRingPainter({required this.color, required this.progress});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = size.center(Offset.zero);
-    final maxRadius = size.width * 0.48;
-    final minRadius = size.width * 0.22;
-    final radius =
-        minRadius + (maxRadius - minRadius) * Curves.easeOut.transform(progress);
-    final alpha = ((1 - progress) * 90).clamp(0, 255).toInt();
-
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..color = color.withValues(alpha: alpha / 255.0);
-    canvas.drawCircle(center, radius, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _PulseRingPainter old) =>
-      old.progress != progress || old.color != color;
 }
 
 /// Three dots that bounce in sequence. Static when reduced motion is enabled.
@@ -281,8 +212,7 @@ class _DotLoader extends StatefulWidget {
   State<_DotLoader> createState() => _DotLoaderState();
 }
 
-class _DotLoaderState extends State<_DotLoader>
-    with TickerProviderStateMixin {
+class _DotLoaderState extends State<_DotLoader> with TickerProviderStateMixin {
   late final AnimationController _controller;
 
   @override

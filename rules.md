@@ -1,4 +1,4 @@
-# Flutter Sell Scan - Development Rules
+# Flutter Tajer - Development Rules
 
 ## State Management
 

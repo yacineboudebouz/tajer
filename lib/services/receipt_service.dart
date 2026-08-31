@@ -31,11 +31,12 @@ class ReceiptLabels {
 /// Builds a thermal-style PDF receipt (80mm roll, height fits the content)
 /// from a completed [Sale] and the shop information in [AppSettings].
 ///
-/// Uses a bundled Arabic-capable font (Almarai) so the receipt renders in all
-/// supported languages, including RTL Arabic.
+/// Uses Cairo for Arabic receipts and Proza Libre for Latin receipts.
 class ReceiptService {
-  static pw.Font? _baseFont;
-  static pw.Font? _boldFont;
+  static pw.Font? _latinBaseFont;
+  static pw.Font? _latinBoldFont;
+  static pw.Font? _arabicBaseFont;
+  static pw.Font? _arabicBoldFont;
 
   Future<String> generateReceipt(
     Sale sale,
@@ -43,18 +44,16 @@ class ReceiptService {
     ReceiptLabels labels, {
     bool isRtl = false,
   }) async {
-    await _ensureFonts();
+    final fonts = await _loadFonts(isRtl: isRtl);
     final currency = settings.currencySymbol;
     String money(double v) => '$currency ${v.toStringAsFixed(2)}';
     final date = DateFormat('yyyy-MM-dd HH:mm').format(sale.createdAt);
-    final header = settings.shopName.isNotEmpty
-        ? settings.shopName
-        : 'Sell Scan';
+    final header = settings.shopName.isNotEmpty ? settings.shopName : 'Tajer';
     final saleLine = '${labels.saleTitle} #${sale.saleNumber}';
     final regularItems = sale.items.where((item) => !item.isOtherAmount);
     final otherItems = sale.items.where((item) => item.isOtherAmount).toList();
 
-    final theme = pw.ThemeData.withFont(base: _baseFont!, bold: _boldFont!);
+    final theme = pw.ThemeData.withFont(base: fonts.base, bold: fonts.bold);
     final doc = pw.Document();
     doc.addPage(
       pw.Page(
@@ -121,14 +120,26 @@ class ReceiptService {
     return path;
   }
 
-  Future<void> _ensureFonts() async {
-    if (_baseFont != null && _boldFont != null) return;
-    _baseFont = pw.Font.ttf(
-      await rootBundle.load('assets/fonts/Almarai-Regular.ttf'),
+  Future<({pw.Font base, pw.Font bold})> _loadFonts({
+    required bool isRtl,
+  }) async {
+    if (isRtl) {
+      _arabicBaseFont ??= pw.Font.ttf(
+        await rootBundle.load('assets/fonts/Cairo/static/Cairo-Regular.ttf'),
+      );
+      _arabicBoldFont ??= pw.Font.ttf(
+        await rootBundle.load('assets/fonts/Cairo/static/Cairo-Bold.ttf'),
+      );
+      return (base: _arabicBaseFont!, bold: _arabicBoldFont!);
+    }
+
+    _latinBaseFont ??= pw.Font.ttf(
+      await rootBundle.load('assets/fonts/Proza_Libre/ProzaLibre-Regular.ttf'),
     );
-    _boldFont = pw.Font.ttf(
-      await rootBundle.load('assets/fonts/Almarai-Bold.ttf'),
+    _latinBoldFont ??= pw.Font.ttf(
+      await rootBundle.load('assets/fonts/Proza_Libre/ProzaLibre-Bold.ttf'),
     );
+    return (base: _latinBaseFont!, bold: _latinBoldFont!);
   }
 
   pw.Widget _itemRow(SaleItem item, String Function(double) money) {

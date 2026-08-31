@@ -1,9 +1,13 @@
-# Sell Scan
+# Tajer
 
 An offline-first mobile point-of-sale (POS) app for small shops, market stands,
 and street vendors. It turns a phone into a barcode scanner and cash register,
 so shops that can't afford dedicated POS hardware can still scan products,
 ring up sales, track history, and issue receipts.
+
+Tajer is designed specifically for the Algerian market, with Algerian Dinar
+(DA) as the default currency, Arabic, French, and English support, and selling
+workflows suited to neighborhood shops, mini-markets, and market vendors.
 
 Built with Flutter. Designed to work fully offline, with multilingual support
 (English, French, Arabic with RTL) and a focus on fast, low-tap interactions
@@ -41,6 +45,13 @@ during selling.
   transitions, animated counters, staggered list entrances, and a branded
   splash screen. All animations respect the platform "reduce motion" setting.
 
+## Roadmap / TODO
+
+- [ ] Scan and validate barcodes for a broad selection of commonly sold
+  Algerian products.
+- [ ] Organize the verified products by name and category, then bundle them as
+  the default starter catalog for new Tajer installations.
+
 ## Tech stack
 
 - **Framework:** Flutter
@@ -51,69 +62,31 @@ during selling.
 - **Files:** `file_picker`, `path_provider`
 - **Localization:** `flutter_localizations` + `intl`, ARB files
 - **Icons:** `iconsax_flutter` (centralized in `lib/core/theme/app_icons.dart`)
-- **Fonts:** Almarai (bundled, for Arabic-capable PDF receipts)
+- **Fonts:** Cairo for Arabic and Proza Libre for English/French, used across
+  the app and PDF receipts
 
-## Project structure
+## Tagged Android releases
 
-```
-lib/
-  core/          # constants, theme (colors, theme, icons), utils (formatting, animations)
-  data/          # models, datasources (SQLite helper)
-  l10n/          # ARB files + generated localizations
-  providers/     # ChangeNotifier state (product, cart, sales, settings, backup, ...)
-  services/      # backup, receipt generation, receipt sharing
-  screens/       # UI by feature (dashboard, pos, products, sales, statistics, settings, splash)
-  widgets/       # reusable + specific widgets (animated counter, shimmer, scanner overlay, ...)
-```
+Pushing any Git tag runs `.github/workflows/android-release.yml`. The workflow
+analyzes and tests the app, then creates a GitHub release containing separate
+unsigned APKs for `armeabi-v7a`, `arm64-v8a`, and `x86_64`, plus SHA-256
+checksums. No signing secrets are required; sign an APK separately before
+installing or distributing it.
 
-## Getting started
-
-Requirements: a recent Flutter SDK and the Android/iOS tooling you intend to
-target.
+A release can be triggered with:
 
 ```bash
-flutter pub get
-flutter gen-l10n        # generate localization files from the ARB files
-flutter run
+git tag v1.0.0
+git push origin v1.0.0
 ```
 
-For a clean build (recommended after changing the application ID or assets):
+## Contributing
 
-```bash
-flutter clean && flutter pub get
-flutter run
-```
+Contributions are welcome! Feel free to open an issue for bugs or ideas, or
+submit a pull request with improvements.
 
-### Common commands
+## License
 
-```bash
-flutter run                 # run on a connected device/emulator
-flutter build apk --release # release Android APK
-flutter build ios           # iOS (requires macOS + Xcode)
-flutter analyze             # static analysis
-flutter test                # run tests
-```
-
-### Regenerating launcher icons
-
-Launcher icons are generated from `sellscan.png` via `flutter_launcher_icons`:
-
-```bash
-dart run flutter_launcher_icons
-```
-
-## Configuration
-
-- **Application ID:** `com.scansell.app` (Android `applicationId` / iOS bundle
-  identifier).
-- **Display name:** "Sell Scan".
-- **Shop information** (printed on receipts) is configured in
-  Settings → Shop Information.
-- **Currency** defaults to DA (Algerian Dinar) and is configurable in settings.
-
-## Languages
-
-- English (default), French, Arabic (RTL). Translations live in `lib/l10n/`
-  as `app_en.arb`, `app_fr.arb`, `app_ar.arb`; regenerate with
-  `flutter gen-l10n` after editing them.
+Tajer is open-source software licensed under the [MIT License](LICENSE).
+Bundled fonts retain their respective SIL Open Font License terms.
 

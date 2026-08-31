@@ -1,6 +1,6 @@
 {
   "@@locale": "ar",
-  "appTitle": "Sell Scan",
+  "appTitle": "Tajer",
   "splashTagline": "امسح. بع. تابع.",
   "dashboard": "لوحة التحكم",
   "quickActions": "إجراءات سريعة",
@@ -8,6 +8,20 @@
   "products": "المنتجات",
   "sales": "المبيعات",
   "statistics": "الإحصائيات",
+  "allTimeSales": "إجمالي العمليات",
+  "saleCountLabel": "{count} مبيعات",
+  "@saleCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRevenue": "الإيرادات اليومية",
+  "lastSevenDays": "آخر 7 أيام",
+  "averageSale": "متوسط البيع",
+  "salesToday": "مبيعات اليوم",
+  "refreshData": "تحديث البيانات",
   "settings": "الإعدادات",
   "search": "بحث",
   "searchProducts": "ابحث عن المنتجات...",

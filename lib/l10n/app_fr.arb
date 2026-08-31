@@ -1,6 +1,6 @@
 {
   "@@locale": "fr",
-  "appTitle": "Sell Scan",
+  "appTitle": "Tajer",
   "splashTagline": "Scannez. Vendez. Suivez.",
   "dashboard": "Tableau de bord",
   "quickActions": "Actions rapides",
@@ -8,6 +8,20 @@
   "products": "Produits",
   "sales": "Ventes",
   "statistics": "Statistiques",
+  "allTimeSales": "Transactions totales",
+  "saleCountLabel": "{count} ventes",
+  "@saleCountLabel": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dailyRevenue": "Chiffre d’affaires quotidien",
+  "lastSevenDays": "7 derniers jours",
+  "averageSale": "Panier moyen",
+  "salesToday": "Ventes aujourd’hui",
+  "refreshData": "Actualiser les données",
   "settings": "Paramètres",
   "search": "Rechercher",
   "searchProducts": "Rechercher des produits...",

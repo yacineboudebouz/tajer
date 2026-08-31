@@ -1,13 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as path;
-import 'package:sell_scan/data/datasources/database_helper.dart';
-import 'package:sell_scan/data/models/cart.dart';
-import 'package:sell_scan/data/models/cart_item.dart';
-import 'package:sell_scan/data/models/enums.dart';
-import 'package:sell_scan/data/models/product.dart';
-import 'package:sell_scan/data/repositories/cart_repository.dart';
-import 'package:sell_scan/data/repositories/product_repository.dart';
-import 'package:sell_scan/data/repositories/sales_repository.dart';
+import 'package:tajer/data/datasources/database_helper.dart';
+import 'package:tajer/data/models/cart.dart';
+import 'package:tajer/data/models/cart_item.dart';
+import 'package:tajer/data/models/enums.dart';
+import 'package:tajer/data/models/product.dart';
+import 'package:tajer/data/repositories/cart_repository.dart';
+import 'package:tajer/data/repositories/product_repository.dart';
+import 'package:tajer/data/repositories/sales_repository.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 void main() {
@@ -106,6 +106,9 @@ void main() {
     expect(first.items.every((sale) => sale.items.length == 1), isTrue);
     expect(summary.totalSalesCount, 35);
     expect(summary.todayRevenue, 350);
+    expect(summary.dailySales, hasLength(7));
+    expect(summary.dailySales.last.revenue, 350);
+    expect(summary.dailySales.last.salesCount, 35);
     expect(summary.topProducts.single.quantity, 35);
   });
 
