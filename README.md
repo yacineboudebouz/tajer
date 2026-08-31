@@ -13,6 +13,16 @@ Built with Flutter. Designed to work fully offline, with multilingual support
 (English, French, Arabic with RTL) and a focus on fast, low-tap interactions
 during selling.
 
+## Screenshots
+
+<p align="center">
+  <img src="screenshots/1.jpg" width="180" alt="Arabic product catalog" />
+  <img src="screenshots/2.jpg" width="180" alt="Barcode scanning and POS cart" />
+  <img src="screenshots/3.jpg" width="180" alt="Sales statistics and top products" />
+  <img src="screenshots/4.jpg" width="180" alt="PDF receipt sharing" />
+  <img src="screenshots/5.jpg" width="180" alt="Completed sale details" />
+</p>
+
 ## Features
 
 - **Product management** — add, edit, duplicate, and delete products with
