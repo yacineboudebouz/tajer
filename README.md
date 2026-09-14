@@ -78,12 +78,18 @@ during selling.
 ## Tagged Android releases
 
 Pushing any Git tag runs `.github/workflows/android-release.yml`. The workflow
-analyzes and tests the app, then creates a GitHub release containing separate
-unsigned APKs for `armeabi-v7a`, `arm64-v8a`, and `x86_64`, plus SHA-256
-checksums. No signing secrets are required; sign an APK separately before
-installing or distributing it.
+analyzes and tests the app, then creates a GitHub release containing signed
+APKs for `armeabi-v7a`, `arm64-v8a`, and `x86_64`, plus SHA-256 checksums.
 
-A release can be triggered with:
+The workflow uses these GitHub Actions secrets:
+
+- `ANDROID_KEYSTORE_BASE64`
+- `ANDROID_STORE_PASSWORD`
+- `ANDROID_KEY_ALIAS`
+- `ANDROID_KEY_PASSWORD`
+
+Keep the original keystore and its credentials safe. Every future update must
+be signed with the same key. A release can be triggered with:
 
 ```bash
 git tag v1.0.0

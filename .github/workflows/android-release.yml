@@ -46,18 +46,51 @@ jobs:
       - name: Test
         run: flutter test
 
-      - name: Build APKs per ABI
+      - name: Configure release signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [[ -z "$KEYSTORE_BASE64" || -z "$STORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" ]]; then
+            echo "::error::One or more Android signing secrets are missing."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/tajer-upload-key.jks"
+
+      - name: Build signed APKs per ABI
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/tajer-upload-key.jks
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: flutter build apk --release --split-per-abi --build-number="$GITHUB_RUN_NUMBER"
+
+      - name: Verify APK signatures
+        run: |
+          APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          if [[ -z "$APKSIGNER" ]]; then
+            echo "::error::Android apksigner was not found."
+            exit 1
+          fi
+          for apk in build/app/outputs/flutter-apk/*-release.apk; do
+            "$APKSIGNER" verify --verbose --print-certs "$apk"
+          done
 
       - name: Prepare release files
         shell: bash
         run: |
           SAFE_TAG="$(printf '%s' "$GITHUB_REF_NAME" | tr '/ ' '--')"
           mkdir -p dist
-          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "dist/tajer-${SAFE_TAG}-armeabi-v7a-unsigned.apk"
-          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "dist/tajer-${SAFE_TAG}-arm64-v8a-unsigned.apk"
-          cp build/app/outputs/flutter-apk/app-x86_64-release.apk "dist/tajer-${SAFE_TAG}-x86_64-unsigned.apk"
+          cp build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk "dist/tajer-${SAFE_TAG}-armeabi-v7a.apk"
+          cp build/app/outputs/flutter-apk/app-arm64-v8a-release.apk "dist/tajer-${SAFE_TAG}-arm64-v8a.apk"
+          cp build/app/outputs/flutter-apk/app-x86_64-release.apk "dist/tajer-${SAFE_TAG}-x86_64.apk"
           (cd dist && sha256sum ./*.apk > SHA256SUMS.txt)
+
+      - name: Remove decoded keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/tajer-upload-key.jks"
 
       - name: Upload workflow artifact
         uses: actions/upload-artifact@v4
