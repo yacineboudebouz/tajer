@@ -5,11 +5,15 @@ class DatabaseHelper {
   static final DatabaseHelper _instance = DatabaseHelper._internal();
   static Database? _database;
 
+  final String databaseName;
+
   factory DatabaseHelper() => _instance;
 
-  DatabaseHelper._internal();
+  DatabaseHelper._internal() : databaseName = 'sell_scan.db';
 
-  static const String _databaseName = 'sell_scan.db';
+  /// Test-only constructor so tests can use an isolated database file.
+  DatabaseHelper.forTest({this.databaseName = 'sell_scan_test.db'});
+
   static const int _databaseVersion = 3;
 
   Future<Database> get database async {
@@ -18,7 +22,7 @@ class DatabaseHelper {
   }
 
   Future<Database> _initDatabase() async {
-    final path = join(await getDatabasesPath(), _databaseName);
+    final path = join(await getDatabasesPath(), databaseName);
     return await openDatabase(
       path,
       version: _databaseVersion,

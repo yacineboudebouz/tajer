@@ -250,6 +250,7 @@ class _ProductBarcodeScannerState extends State<_ProductBarcodeScanner> {
     detectionSpeed: DetectionSpeed.normal,
     facing: CameraFacing.back,
   );
+  bool _handled = false;
 
   @override
   void dispose() {
@@ -284,9 +285,11 @@ class _ProductBarcodeScannerState extends State<_ProductBarcodeScanner> {
       body: MobileScanner(
         controller: _controller,
         onDetect: (capture) {
+          if (_handled) return;
           final barcodes = capture.barcodes;
           for (final barcode in barcodes) {
             if (barcode.rawValue != null) {
+              _handled = true;
               widget.onBarcodeScanned(barcode.rawValue!);
               Navigator.pop(context);
               break;

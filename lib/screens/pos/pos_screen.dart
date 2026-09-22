@@ -50,55 +50,75 @@ class _PosScreenState extends State<PosScreen> {
     if (_isProcessing) return;
     _isProcessing = true;
 
-    final code = capture.barcodes
-        .map((b) => b.rawValue)
-        .where((v) => v != null && v.isNotEmpty)
-        .firstOrNull;
+    try {
+      final code = capture.barcodes
+          .map((b) => b.rawValue)
+          .where((v) => v != null && v.isNotEmpty)
+          .firstOrNull;
 
-    if (code == null) {
-      _isProcessing = false;
-      return;
-    }
+      if (code == null) return;
 
-    final settings = context.read<SettingsProvider>().settings;
-    final productProvider = context.read<ProductProvider>();
-    final cartProvider = context.read<CartProvider>();
+      final settings = context.read<SettingsProvider>().settings;
+      final productProvider = context.read<ProductProvider>();
+      final cartProvider = context.read<CartProvider>();
 
-    if (settings.vibrationFeedback) {
-      final hasVibrator = await Vibration.hasVibrator();
-      if (hasVibrator == true) Vibration.vibrate(duration: 100);
-    }
-
-    if (!mounted) {
-      _isProcessing = false;
-      return;
-    }
-
-    final product = await productProvider.getProductByBarcode(code);
-    if (!mounted) {
-      _isProcessing = false;
-      return;
-    }
-
-    if (product != null) {
-      await cartProvider.addProductToCart(product);
-      if (settings.soundFeedback) {
-        await _audioPlayer.stop();
-        await _audioPlayer.play(AssetSource('beep.mp3'));
+      if (settings.vibrationFeedback) {
+        final hasVibrator = await Vibration.hasVibrator();
+        if (hasVibrator == true) Vibration.vibrate(duration: 100);
       }
-      // Cooldown so the same barcode isn't added multiple times.
-      Future.delayed(const Duration(seconds: 1), () {
-        if (mounted) _isProcessing = false;
-      });
-    } else {
-      await _showProductNotFoundDialog(code);
-      _isProcessing = false;
+
+      if (!mounted) return;
+
+      final product = await productProvider.getProductByBarcode(code);
+      if (!mounted) return;
+
+      if (product != null) {
+        await cartProvider.addProductToCart(product);
+        if (settings.soundFeedback) {
+          await _audioPlayer.stop();
+          // Beep failures must never wedge the scanner.
+          try {
+            await _audioPlayer.play(AssetSource('beep.mp3'));
+          } catch (_) {}
+        }
+        // Cooldown so the same barcode isn't added multiple times.
+        await Future.delayed(const Duration(seconds: 1));
+      } else {
+        await _showProductNotFoundDialog(code);
+      }
+    } catch (_) {
+      // Swallow so the finally block always resets _isProcessing; otherwise a
+      // single failure leaves every later scan silently ignored until the
+      // screen is recreated (app restart).
+    } finally {
+      if (mounted) _isProcessing = false;
     }
   }
 
+  /// Pauses the camera, tolerating lifecycle errors from mobile_scanner.
+  Future<void> _pauseScanner() async {
+    try {
+      if (_scannerController.value.isRunning) await _scannerController.stop();
+    } catch (_) {}
+  }
+
+  /// Resumes the camera, tolerating lifecycle errors from mobile_scanner.
+  Future<void> _resumeScanner() async {
+    try {
+      if (!_scannerController.value.isRunning) {
+        await _scannerController.start();
+      }
+    } catch (_) {}
+  }
+
   Future<void> _showProductNotFoundDialog(String barcode) async {
-    await _scannerController.stop();
+    await _pauseScanner();
     if (!mounted) return;
+
+    // The "add as product" flow keeps running (product form on top) after the
+    // dialog itself is dismissed, so track it and only resume the camera once
+    // the whole flow is done.
+    Future<void>? addProductFlow;
 
     await showDialog<void>(
       context: context,
@@ -108,17 +128,32 @@ class _PosScreenState extends State<PosScreen> {
         onAddToCart: (name, price) => context
             .read<CartProvider>()
             .addManualPriceItem(name: name, price: price),
-        onAddAsProduct: () => Navigator.push(
-          context,
-          fadeSlideRoute((_) => ProductFormScreen(initialBarcode: barcode)),
-        ),
+        onAddAsProduct: () {
+          addProductFlow = _createProductFromScan(barcode);
+        },
       ),
     );
 
-    if (!_scannerController.value.isRunning) {
-      await _scannerController.start();
-    }
-    _isProcessing = false;
+    if (addProductFlow != null) await addProductFlow;
+    if (!mounted) return;
+    await _resumeScanner();
+  }
+
+  /// Opens the product form pre-filled with the scanned barcode and, once the
+  /// product is saved, adds it straight to the cart so it can be sold without
+  /// scanning again.
+  Future<void> _createProductFromScan(String barcode) async {
+    await Navigator.push(
+      context,
+      fadeSlideRoute((_) => ProductFormScreen(initialBarcode: barcode)),
+    );
+    if (!mounted) return;
+
+    final product = await context
+        .read<ProductProvider>()
+        .getProductByBarcode(barcode);
+    if (!mounted || product == null) return;
+    await context.read<CartProvider>().addProductToCart(product);
   }
 
   Future<void> _showManualItemDialog() async {
@@ -140,13 +175,13 @@ class _PosScreenState extends State<PosScreen> {
 
   Future<void> _withScannerPaused(Future<void> Function() action) async {
     final shouldRestart = _scannerController.value.isRunning;
-    if (shouldRestart) await _scannerController.stop();
+    await _pauseScanner();
     if (!mounted) return;
     try {
       await action();
     } finally {
-      if (mounted && shouldRestart && !_scannerController.value.isRunning) {
-        await _scannerController.start();
+      if (mounted && shouldRestart) {
+        await _resumeScanner();
       }
     }
   }
