@@ -93,7 +93,6 @@ class _DashboardScreenState extends State<DashboardScreen>
       bottomNavigationBar: NavigationBar(
         selectedIndex: _currentIndex,
         onDestinationSelected: _switchTab,
-        labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
         destinations: [
           NavigationDestination(
             icon: const Icon(AppIcons.dashboard),
@@ -154,8 +153,10 @@ class _HomeTab extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(AppIcons.pos),
-            onPressed: () =>
-                Navigator.push(context, fadeSlideRoute((_) => const PosScreen())),
+            onPressed: () => Navigator.push(
+              context,
+              fadeSlideRoute((_) => const PosScreen()),
+            ),
           ),
         ],
       ),
@@ -343,10 +344,8 @@ class _QuickActionGrid extends StatelessWidget {
       _QuickActionData(
         icon: AppIcons.pos,
         label: l10n.pos,
-        onTap: () => Navigator.push(
-          context,
-          fadeSlideRoute((_) => const PosScreen()),
-        ),
+        onTap: () =>
+            Navigator.push(context, fadeSlideRoute((_) => const PosScreen())),
       ),
       _QuickActionData(
         icon: AppIcons.addProduct,

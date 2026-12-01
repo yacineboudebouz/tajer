@@ -23,7 +23,7 @@ class CartAnimatedTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizeTransition(
-      axisAlignment: -1,
+      alignment: Alignment.topCenter,
       sizeFactor: animation,
       child: FadeTransition(
         opacity: animation,
@@ -41,47 +41,55 @@ class CartItemTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final l10n = AppLocalizations.of(context)!;
     final cartProvider = context.read<CartProvider>();
     final formatCurrency = context.read<SettingsProvider>().formatCurrency;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       child: Row(
         children: [
-          Icon(
-            item.isManualPrice ? AppIcons.manualPrice : AppIcons.products,
-            size: 20,
-            color: item.isManualPrice
-                ? theme.colorScheme.secondary
-                : theme.colorScheme.primary,
-          ),
-          const SizedBox(width: 8),
+          if (item.isManualPrice) ...[
+            Icon(
+              AppIcons.manualPrice,
+              size: 18,
+              color: theme.colorScheme.secondary,
+            ),
+            const SizedBox(width: 8),
+          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   item.productName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 Text(
-                  formatCurrency(item.unitPrice),
+                  l10n.unitPriceLine(
+                    item.quantity,
+                    formatCurrency(item.unitPrice),
+                  ),
                   style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.secondary,
+                    color: theme.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
             ),
           ),
+          const SizedBox(width: 8),
           Text(
-            formatCurrency(item.unitPrice * item.quantity),
+            formatCurrency(item.subtotal),
             style: theme.textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.bold,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 4),
           _QuantityStepper(
             quantity: item.quantity,
             onDecrease: () {
@@ -117,11 +125,10 @@ class _QuantityStepper extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Container(
-      height: 48,
+      height: 40,
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -132,7 +139,7 @@ class _QuantityStepper extends StatelessWidget {
             onPressed: onDecrease,
           ),
           SizedBox(
-            width: 32,
+            width: 24,
             child: AnimatedSwitcher(
               duration: context.reduceMotion
                   ? Duration.zero
@@ -144,6 +151,7 @@ class _QuantityStepper extends StatelessWidget {
                 key: ValueKey(quantity),
                 style: theme.textTheme.titleSmall?.copyWith(
                   fontWeight: FontWeight.w700,
+                  fontFeatures: const [FontFeature.tabularFigures()],
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -178,10 +186,10 @@ class _StepperButton extends StatelessWidget {
       onPressed: onPressed,
       tooltip: tooltip,
       icon: Icon(icon),
-      iconSize: 19,
+      iconSize: 18,
       color: colors.primary,
       padding: EdgeInsets.zero,
-      constraints: const BoxConstraints.tightFor(width: 48, height: 48),
+      constraints: const BoxConstraints.tightFor(width: 44, height: 40),
       style: IconButton.styleFrom(
         shape: const CircleBorder(),
         hoverColor: colors.primary.withValues(alpha: 0.08),

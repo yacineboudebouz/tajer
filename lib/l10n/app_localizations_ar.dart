@@ -728,4 +728,41 @@ class AppLocalizationsAr extends AppLocalizations {
   String minValue(num value) {
     return 'الحد الأدنى للقيمة هو $value';
   }
+
+  @override
+  String noResults(String query) {
+    return 'لا توجد نتائج لـ \"$query\"';
+  }
+
+  @override
+  String get saveFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
+  String get deleteFailed => 'تعذّر الحذف. حاول مرة أخرى.';
+
+  @override
+  String get favoritesOnly => 'المفضلة فقط';
+
+  @override
+  String itemsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عنصر',
+      many: '$count عنصرًا',
+      few: '$count عناصر',
+      two: 'عنصران',
+      one: 'عنصر واحد',
+      zero: 'لا عناصر',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitPriceLine(num quantity, String price) {
+    return '$quantity × $price';
+  }
+
+  @override
+  String get copySuffix => '(نسخة)';
 }

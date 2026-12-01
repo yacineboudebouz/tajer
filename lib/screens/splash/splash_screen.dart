@@ -1,18 +1,13 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 
 import '../../core/utils/animation_utils.dart';
 import '../../l10n/app_localizations.dart';
 
-/// Professional branded splash shown while settings load (and before the PIN
-/// gate / dashboard decide).
+/// Splash shown while settings load (and before the PIN gate decides).
 ///
-/// Motion timeline (all reduce-motion aware):
-///  1. Soft brand gradient slowly drifts in the background.
-///  2. Logo springs in with a scale + fade reveal.
-///  3. Title slides up, then the tagline fades in.
-///  4. Refined staggered loader dots sit near the bottom.
+/// Deliberately plain: logo, name, tagline, and a quiet progress line. The
+/// earlier version drifted a gradient, tracked the tagline out, and bounced
+/// three dots — the stock "generated app" splash.
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
 
@@ -23,7 +18,6 @@ class SplashScreen extends StatefulWidget {
 class _SplashScreenState extends State<SplashScreen>
     with TickerProviderStateMixin {
   late final AnimationController _intro;
-  late final AnimationController _pulse;
 
   late final Animation<double> _logoScale;
   late final Animation<double> _logoFade;
@@ -38,11 +32,6 @@ class _SplashScreenState extends State<SplashScreen>
       vsync: this,
       duration: const Duration(milliseconds: 1600),
     );
-    _pulse = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2400),
-    );
-
     _logoScale = Tween<double>(begin: 0.7, end: 1).animate(
       CurvedAnimation(
         parent: _intro,
@@ -77,17 +66,14 @@ class _SplashScreenState extends State<SplashScreen>
 
     if (!platformReduceMotion) {
       _intro.forward();
-      _pulse.repeat();
     } else {
       _intro.value = 1;
-      _pulse.value = 0.5;
     }
   }
 
   @override
   void dispose() {
     _intro.dispose();
-    _pulse.dispose();
     super.dispose();
   }
 
@@ -100,8 +86,7 @@ class _SplashScreenState extends State<SplashScreen>
       body: AnimatedBuilder(
         animation: _intro,
         builder: (context, _) {
-          return _AnimatedBackground(
-            sweep: _pulse.value,
+          return _SplashBackground(
             child: SafeArea(
               child: Center(
                 child: Column(
@@ -132,12 +117,11 @@ class _SplashScreenState extends State<SplashScreen>
                         l10n.splashTagline,
                         style: theme.textTheme.bodyMedium?.copyWith(
                           color: theme.colorScheme.onSurfaceVariant,
-                          letterSpacing: 2,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 56),
-                    const _DotLoader(),
+                    const SizedBox(height: 48),
+                    const _LoadingLine(),
                   ],
                 ),
               ),
@@ -149,29 +133,25 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
-/// Animated brand gradient backdrop.
-class _AnimatedBackground extends StatelessWidget {
-  final double sweep;
+/// Fixed brand wash. No drifting: a background that moves while nothing is
+/// loading is decoration pretending to be progress.
+class _SplashBackground extends StatelessWidget {
   final Widget child;
 
-  const _AnimatedBackground({required this.sweep, required this.child});
+  const _SplashBackground({required this.child});
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
-    final angle = sweep * 2 * math.pi;
-    final begin = Alignment(-0.9 + 0.4 * math.sin(angle), -1.0);
-    final end = Alignment(0.9 + 0.4 * math.cos(angle), 1.0);
 
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          begin: begin,
-          end: end,
+          begin: AlignmentDirectional.topCenter,
+          end: AlignmentDirectional.bottomCenter,
           colors: [
             scheme.surface,
-            scheme.primaryContainer.withValues(alpha: 0.45),
-            scheme.surface,
+            scheme.primaryContainer.withValues(alpha: 0.35),
           ],
         ),
       ),
@@ -204,78 +184,23 @@ class _LogoMark extends StatelessWidget {
   }
 }
 
-/// Three dots that bounce in sequence. Static when reduced motion is enabled.
-class _DotLoader extends StatefulWidget {
-  const _DotLoader();
-
-  @override
-  State<_DotLoader> createState() => _DotLoaderState();
-}
-
-class _DotLoaderState extends State<_DotLoader> with TickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1100),
-    );
-    if (!platformReduceMotion) _controller.repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
+/// A slim, honest indeterminate line. It says "working", nothing more.
+class _LoadingLine extends StatelessWidget {
+  const _LoadingLine();
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.primary;
+    final scheme = Theme.of(context).colorScheme;
 
-    if (platformReduceMotion) {
-      return Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < 3; i++) ...[
-            _dot(color, 1),
-            if (i < 2) const SizedBox(width: 8),
-          ],
-        ],
-      );
-    }
-
-    return AnimatedBuilder(
-      animation: _controller,
-      builder: (context, _) {
-        return Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (var i = 0; i < 3; i++) ...[
-              _dot(color, _bounce(i)),
-              if (i < 2) const SizedBox(width: 8),
-            ],
-          ],
-        );
-      },
-    );
-  }
-
-  double _bounce(int index) {
-    final t = (_controller.value * 3 - index) % 1.0;
-    final v = (1 - (2 * t - 1).abs());
-    return 0.4 + 0.6 * v;
-  }
-
-  Widget _dot(Color color, double scale) {
-    return Transform.scale(
-      scale: scale,
-      child: Container(
-        width: 8,
-        height: 8,
-        decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+    return SizedBox(
+      width: 96,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(2),
+        child: LinearProgressIndicator(
+          minHeight: 2,
+          backgroundColor: scheme.primaryContainer.withValues(alpha: 0.5),
+          color: scheme.primary,
+        ),
       ),
     );
   }

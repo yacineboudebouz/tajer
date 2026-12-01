@@ -149,9 +149,9 @@ class _PosScreenState extends State<PosScreen> {
     );
     if (!mounted) return;
 
-    final product = await context
-        .read<ProductProvider>()
-        .getProductByBarcode(barcode);
+    final product = await context.read<ProductProvider>().getProductByBarcode(
+      barcode,
+    );
     if (!mounted || product == null) return;
     await context.read<CartProvider>().addProductToCart(product);
   }
@@ -234,16 +234,14 @@ class _PosScreenState extends State<PosScreen> {
                   },
                 ),
                 Center(child: ScannerOverlay(color: theme.colorScheme.primary)),
-                PositionedDirectional(
-                  end: 12,
-                  bottom: 12,
-                  child: OtherAmountButton(onPressed: _showOtherAmounts),
-                ),
               ],
             ),
           ),
           const Divider(height: 1),
-          const Expanded(flex: 3, child: _CartItemsList()),
+          Expanded(
+            flex: 3,
+            child: _CartItemsList(onOtherAmounts: _showOtherAmounts),
+          ),
         ],
       ),
       bottomNavigationBar: const _BottomBar(),
@@ -252,32 +250,33 @@ class _PosScreenState extends State<PosScreen> {
 }
 
 class _CartItemsList extends StatelessWidget {
-  const _CartItemsList();
+  final VoidCallback onOtherAmounts;
+
+  const _CartItemsList({required this.onOtherAmounts});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     final items = context.watch<CartProvider>().activeCart?.items ?? const [];
     final otherEntries = items.where((item) => item.isOtherAmount).toList();
     final productEntries = items.where((item) => !item.isOtherAmount).toList();
 
     if (items.isEmpty) {
-      return EmptyState(icon: AppIcons.cart, message: l10n.emptyCart);
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _CartHeader(onOtherAmounts: onOtherAmounts),
+          Expanded(
+            child: EmptyState(icon: AppIcons.cart, message: l10n.emptyCart),
+          ),
+        ],
+      );
     }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          child: Text(
-            l10n.cart,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
+        _CartHeader(onOtherAmounts: onOtherAmounts),
         Expanded(
           child: ListView.builder(
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -292,6 +291,36 @@ class _CartItemsList extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Cart heading plus the "other amount" entry point, which used to float on
+/// top of the live camera preview.
+class _CartHeader extends StatelessWidget {
+  final VoidCallback onOtherAmounts;
+
+  const _CartHeader({required this.onOtherAmounts});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
+      child: Row(
+        children: [
+          Text(
+            l10n.cart,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const Spacer(),
+          OtherAmountButton(onPressed: onOtherAmounts),
+        ],
+      ),
     );
   }
 }

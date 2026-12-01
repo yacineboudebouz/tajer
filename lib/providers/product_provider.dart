@@ -132,7 +132,13 @@ class ProductProvider extends ChangeNotifier {
     return _repository.findByBarcode(barcode);
   }
 
-  Future<void> addProduct({
+  void clearError() {
+    if (_error == null) return;
+    _error = null;
+    notifyListeners();
+  }
+
+  Future<bool> addProduct({
     required String name,
     required double price,
     String? barcode,
@@ -155,34 +161,39 @@ class ProductProvider extends ChangeNotifier {
       updatedAt: now,
     );
 
-    await _runMutation(() => _repository.insert(product));
+    return _runMutation(() async {
+      await _repository.insert(product);
+      _insertIntoView(product);
+    });
   }
 
-  Future<void> updateProduct(Product product) async {
+  Future<bool> updateProduct(Product product) async {
     final updated = product.copyWith(updatedAt: DateTime.now());
-    await _runMutation(() => _repository.update(updated));
+    return _runMutation(() async {
+      await _repository.update(updated);
+      _replaceInView(updated);
+    });
   }
 
-  Future<void> deleteProduct(String id) async {
-    await _runMutation(() => _repository.delete(id));
+  Future<bool> deleteProduct(String id) async {
+    return _runMutation(() async {
+      await _repository.delete(id);
+      _products.removeWhere((product) => product.id == id);
+    });
   }
 
-  Future<void> toggleFavorite(String id) async {
+  Future<bool> toggleFavorite(String id) async {
     final product = await _findProduct(id);
-    if (product == null) return;
-    await updateProduct(
-      product.copyWith(
-        isFavorite: !product.isFavorite,
-        updatedAt: DateTime.now(),
-      ),
-    );
+    if (product == null) return false;
+    return updateProduct(product.copyWith(isFavorite: !product.isFavorite));
   }
 
-  Future<void> duplicateProduct(String id) async {
+  Future<bool> duplicateProduct(String id, {String? copySuffix}) async {
     final product = await _findProduct(id);
-    if (product == null) return;
-    await addProduct(
-      name: '${product.name} (Copy)',
+    if (product == null) return false;
+    final suffix = copySuffix ?? '(Copy)';
+    return addProduct(
+      name: '${product.name} $suffix',
       price: product.price,
       description: product.description,
       categoryId: product.categoryId,
@@ -191,34 +202,58 @@ class ProductProvider extends ChangeNotifier {
     );
   }
 
-  Future<void> updatePrice(String id, double price) async {
+  Future<bool> updatePrice(String id, double price) async {
     final product = await _findProduct(id);
-    if (product == null) return;
-    await updateProduct(product.copyWith(price: price));
+    if (product == null) return false;
+    return updateProduct(product.copyWith(price: price));
   }
 
   List<Product> getFavoriteProducts() {
     return _products.where((product) => product.isFavorite).toList();
   }
 
-  Future<void> updateStock(String id, int quantity) async {
+  Future<bool> updateStock(String id, int quantity) async {
     final product = await _findProduct(id);
-    if (product == null) return;
-    await updateProduct(product.copyWith(stockQuantity: quantity));
+    if (product == null) return false;
+    return updateProduct(product.copyWith(stockQuantity: quantity));
   }
 
   Future<Product?> _findProduct(String id) async {
     return getProductById(id) ?? await _repository.findById(id);
   }
 
-  Future<void> _runMutation(Future<void> Function() mutation) async {
+  /// True when the currently loaded list can accept an insert/replace without
+  /// a refetch — i.e. no search, no filters, and newest-first ordering.
+  bool get _isUnfilteredRecentView =>
+      _searchQuery.isEmpty &&
+      _categoryFilter == null &&
+      !_showFavoritesOnly &&
+      _sortType == ProductSortType.recentlyAdded;
+
+  void _insertIntoView(Product product) {
+    if (!_isUnfilteredRecentView) return;
+    _products.insert(0, product);
+  }
+
+  void _replaceInView(Product product) {
+    final index = _products.indexWhere((item) => item.id == product.id);
+    if (index == -1) return;
+    _products[index] = product;
+  }
+
+  /// Runs a write and keeps the visible list in sync without blanking it.
+  /// The old version reloaded everything, which replaced the list with the
+  /// loading skeleton and threw the scroll position back to the top.
+  Future<bool> _runMutation(Future<void> Function() mutation) async {
     _error = null;
     try {
       await mutation();
-      await loadProducts();
+      notifyListeners();
+      return true;
     } catch (error) {
       _error = error.toString();
       notifyListeners();
+      return false;
     }
   }
 }

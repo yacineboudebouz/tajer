@@ -65,10 +65,15 @@ class SaleHistoryTile extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Card(
+      margin: const EdgeInsets.symmetric(vertical: 4),
       child: ListTile(
-        leading: CircleAvatar(child: Text('#${sale.saleNumber}')),
-        title: Text(l10n.saleNumber(sale.saleNumber)),
-        subtitle: Text('${sale.items.length} ${l10n.saleItems.toLowerCase()}'),
+        title: Text(
+          l10n.saleNumber(sale.saleNumber),
+          style: theme.textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        subtitle: Text(l10n.itemsCount(sale.items.length)),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

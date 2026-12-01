@@ -3,10 +3,20 @@ import 'package:flutter/material.dart';
 class AppColors {
   static const Color primarySeed = Color(0xFF2E7D32);
 
-  static const Color lightPrimary = Color(0xFF4CAF50);
+  /// Text-safe green: 5.13:1 on white, clears WCAG AA for body and large text.
+  /// Used for app bars, money, and primary text/icons.
+  static const Color lightPrimary = Color(0xFF2E7D32);
+
+  /// Bright brand green kept for large non-text fills (indicators, accents).
+  static const Color lightBrand = Color(0xFF4CAF50);
+
   static const Color lightOnPrimary = Colors.white;
   static const Color lightPrimaryContainer = Color(0xFFA5D6A7);
   static const Color lightOnPrimaryContainer = Color(0xFF1B5E20);
+
+  /// Favourite heart. A named token so the one red in a green app stays
+  /// deliberate instead of a literal sprinkled in a widget.
+  static const Color favorite = Color(0xFFE53935);
 
   static const Color lightSecondary = Color(0xFF00796B);
   static const Color lightOnSecondary = Colors.white;

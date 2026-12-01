@@ -26,7 +26,7 @@ class EmptyState extends StatelessWidget {
           children: [
             Icon(
               icon,
-              size: 80,
+              size: 56,
               color: theme.colorScheme.onSurfaceVariant.withValues(
                 alpha: 0.5,
               ),

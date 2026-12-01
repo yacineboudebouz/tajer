@@ -8,6 +8,7 @@ import '../../l10n/app_localizations.dart';
 import '../../providers/sales_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../widgets/common/empty_state.dart';
+import '../../widgets/common/pos_action_button.dart';
 import '../../widgets/common/shimmer_loading.dart';
 import 'sales_day_group.dart';
 
@@ -67,7 +68,10 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
     final formatCurrency = context.read<SettingsProvider>().formatCurrency;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.salesTitle)),
+      appBar: AppBar(
+        title: Text(l10n.salesTitle),
+        actions: const [PosActionButton()],
+      ),
       body: Column(
         children: [
           Padding(
@@ -92,6 +96,12 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
                 final sales = salesProvider.sales;
 
                 if (sales.isEmpty) {
+                  if (salesProvider.searchQuery.isNotEmpty) {
+                    return EmptyState(
+                      icon: AppIcons.search,
+                      message: l10n.noResults(salesProvider.searchQuery),
+                    );
+                  }
                   return EmptyState(
                     icon: AppIcons.sales,
                     message: l10n.noSales,

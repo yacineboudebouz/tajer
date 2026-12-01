@@ -298,5 +298,39 @@
         "type": "num"
       }
     }
-  }
+  },
+  "noResults": "No matches for \"{query}\"",
+  "@noResults": {
+    "description": "Empty state when a search or filter returns nothing.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "saveFailed": "Could not save. Please try again.",
+  "deleteFailed": "Could not delete. Please try again.",
+  "favoritesOnly": "Favourites only",
+  "itemsCount": "{count, plural, =0{No items} =1{1 item} other{{count} items}}",
+  "@itemsCount": {
+    "description": "Number of line items on a sale.",
+    "placeholders": {
+      "count": {
+        "type": "num"
+      }
+    }
+  },
+  "unitPriceLine": "{quantity} × {price}",
+  "@unitPriceLine": {
+    "description": "Quantity times unit price, shown on a cart row.",
+    "placeholders": {
+      "quantity": {
+        "type": "num"
+      },
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "copySuffix": "(Copy)"
 }

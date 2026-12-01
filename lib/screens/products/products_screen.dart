@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -12,8 +13,8 @@ import '../../providers/product_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../widgets/common/empty_state.dart';
 import '../../widgets/common/favorite_button.dart';
+import '../../widgets/common/pos_action_button.dart';
 import '../../widgets/common/shimmer_loading.dart';
-import '../../widgets/common/staggered_entrance.dart';
 import 'product_form_screen.dart';
 
 class ProductsScreen extends StatefulWidget {
@@ -75,6 +76,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
     final selectedCategoryId = context.select<ProductProvider, String?>(
       (provider) => provider.categoryFilter,
     );
+    final searchQuery = context.select<ProductProvider, String>(
+      (provider) => provider.searchQuery,
+    );
+    final hasActiveFilter =
+        searchQuery.isNotEmpty || selectedCategoryId != null || favoritesOnly;
 
     return Scaffold(
       appBar: AppBar(
@@ -82,13 +88,15 @@ class _ProductsScreenState extends State<ProductsScreen> {
         actions: [
           IconButton(
             icon: Icon(
-              AppIcons.favorite,
+              favoritesOnly ? AppIcons.favorite : AppIcons.favoritesFilter,
               color: favoritesOnly
-                  ? Theme.of(context).colorScheme.tertiary
+                  ? Theme.of(context).colorScheme.onPrimary
                   : null,
             ),
+            tooltip: l10n.favoritesOnly,
             onPressed: context.read<ProductProvider>().toggleFavoritesOnly,
           ),
+          const PosActionButton(),
         ],
       ),
       body: Column(
@@ -121,6 +129,14 @@ class _ProductsScreenState extends State<ProductsScreen> {
                 final products = productProvider.products;
 
                 if (products.isEmpty) {
+                  if (hasActiveFilter) {
+                    return EmptyState(
+                      icon: AppIcons.search,
+                      message: searchQuery.isNotEmpty
+                          ? l10n.noResults(searchQuery)
+                          : l10n.noProducts,
+                    );
+                  }
                   return EmptyState(
                     icon: AppIcons.products,
                     message: l10n.noProducts,
@@ -134,7 +150,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
                   child: ListView.builder(
                     controller: _scrollController,
                     physics: const AlwaysScrollableScrollPhysics(),
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.fromLTRB(8, 8, 8, 88),
                     itemCount:
                         products.length +
                         (productProvider.isLoadingMore ? 1 : 0),
@@ -143,16 +159,11 @@ class _ProductsScreenState extends State<ProductsScreen> {
                         return const _PageLoadingIndicator();
                       }
                       final product = products[index];
-                      return StaggeredEntrance(
-                        index: index,
-                        child: _ProductListTile(
-                          product: product,
-                          onEdit: () =>
-                              _showEditProductDialog(context, product),
-                          onDuplicate: () =>
-                              productProvider.duplicateProduct(product.id),
-                          onDelete: () => _confirmDelete(context, product.id),
-                        ),
+                      return _ProductListTile(
+                        product: product,
+                        onEdit: () => _showEditProductDialog(context, product),
+                        onDuplicate: () => _duplicate(context, product.id),
+                        onDelete: () => _confirmDelete(context, product.id),
                       );
                     },
                   ),
@@ -171,6 +182,18 @@ class _ProductsScreenState extends State<ProductsScreen> {
 
   void _showAddProductDialog() {
     Navigator.push(context, fadeSlideRoute((_) => const ProductFormScreen()));
+  }
+
+  Future<void> _duplicate(BuildContext context, String productId) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final ok = await context.read<ProductProvider>().duplicateProduct(
+      productId,
+      copySuffix: l10n.copySuffix,
+    );
+    if (!ok) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
+    }
   }
 
   void _showEditProductDialog(BuildContext context, Product product) {
@@ -194,9 +217,17 @@ class _ProductsScreenState extends State<ProductsScreen> {
             child: Text(l10n.cancel),
           ),
           TextButton(
-            onPressed: () {
-              context.read<ProductProvider>().deleteProduct(productId);
+            onPressed: () async {
+              final messenger = ScaffoldMessenger.of(context);
               Navigator.pop(context);
+              final ok = await context.read<ProductProvider>().deleteProduct(
+                productId,
+              );
+              if (!ok) {
+                messenger.showSnackBar(
+                  SnackBar(content: Text(l10n.deleteFailed)),
+                );
+              }
             },
             child: Text(l10n.delete),
           ),
@@ -283,28 +314,27 @@ class _ProductListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final currencySymbol = context
-        .read<SettingsProvider>()
-        .settings
-        .currencySymbol;
+    final theme = Theme.of(context);
+    final formatCurrency = context.read<SettingsProvider>().formatCurrency;
 
     return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
       child: ListTile(
-        leading: CircleAvatar(
-          child: Icon(
-            product.isFavorite ? AppIcons.favorite : AppIcons.products,
+        leading: _ProductThumb(imagePath: product.imagePath),
+        title: Text(product.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+        subtitle: Text(
+          formatCurrency(product.price),
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+            fontFeatures: const [FontFeature.tabularFigures()],
           ),
         ),
-        title: Text(product.name),
-        subtitle: Text('$currencySymbol ${product.price.toStringAsFixed(2)}'),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             FavoriteButton(
               isFavorite: product.isFavorite,
-              onTap: () {
-                context.read<ProductProvider>().toggleFavorite(product.id);
-              },
+              onTap: () => _toggleFavorite(context),
             ),
             PopupMenuButton<String>(
               itemBuilder: (context) => [
@@ -327,6 +357,40 @@ class _ProductListTile extends StatelessWidget {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  Future<void> _toggleFavorite(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final ok = await context.read<ProductProvider>().toggleFavorite(product.id);
+    if (!ok) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.saveFailed)));
+    }
+  }
+}
+
+/// Shows the product photo when there is one. Rows without a photo keep the
+/// space free instead of repeating the same placeholder cube on every line.
+class _ProductThumb extends StatelessWidget {
+  final String? imagePath;
+
+  const _ProductThumb({required this.imagePath});
+
+  @override
+  Widget build(BuildContext context) {
+    final path = imagePath;
+    if (path == null || path.isEmpty) return const SizedBox.shrink();
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(8),
+      child: Image.file(
+        File(path),
+        width: 44,
+        height: 44,
+        fit: BoxFit.cover,
+        errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
       ),
     );
   }

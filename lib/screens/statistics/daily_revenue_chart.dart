@@ -3,7 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart' show DateFormat, NumberFormat;
 
+import '../../core/theme/app_icons.dart';
 import '../../core/utils/animation_utils.dart';
+import '../../core/utils/digits.dart';
 import '../../data/models/sales_summary.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -102,63 +104,109 @@ class _DailyRevenueChartState extends State<DailyRevenueChart> {
             formatCurrency: widget.formatCurrency,
           ),
           const SizedBox(height: 18),
-          Semantics(
-            label: l10n.dailyRevenue,
-            value:
-                '${DateFormat.yMMMd(locale).format(selected.date)}, ${widget.formatCurrency(selected.revenue)}, ${l10n.saleCountLabel(selected.salesCount)}',
-            child: SizedBox(
+          if (maximum <= 0)
+            SizedBox(
               height: 210,
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  return GestureDetector(
-                    behavior: HitTestBehavior.opaque,
-                    onTapDown: (details) =>
-                        _selectBar(details, constraints.maxWidth, isRtl),
-                    child: TweenAnimationBuilder<double>(
-                      tween: Tween(begin: 0, end: 1),
-                      duration: duration,
-                      curve: AppCurves.easeOut,
-                      builder: (context, progress, _) {
-                        return CustomPaint(
-                          painter: _RevenueBarsPainter(
-                            points: widget.points,
-                            selectedIndex: _selectedIndex,
-                            maximum: maximum,
-                            progress: progress,
-                            primary: theme.colorScheme.primary,
-                            gridColor: theme.colorScheme.outlineVariant,
-                            labelColor: theme.colorScheme.onSurfaceVariant,
-                            maxLabel: compact.format(maximum),
-                            middleLabel: compact.format(maximum / 2),
-                            isRtl: isRtl,
-                          ),
-                        );
-                      },
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      AppIcons.statistics,
+                      size: 32,
+                      color: theme.colorScheme.onSurfaceVariant.withValues(
+                        alpha: 0.5,
+                      ),
                     ),
-                  );
-                },
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 58, end: 12),
-            child: Row(
-              children: [
-                for (final point in widget.points)
-                  Expanded(
-                    child: Text(
-                      DateFormat.E(locale).format(point.date),
+                    const SizedBox(height: 8),
+                    Text(
+                      l10n.noSalesData,
                       textAlign: TextAlign.center,
-                      maxLines: 1,
-                      style: theme.textTheme.labelSmall?.copyWith(
+                      style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                  ),
-              ],
+                  ],
+                ),
+              ),
+            )
+          else ...[
+            Semantics(
+              label: l10n.dailyRevenue,
+              value:
+                  '${DateFormat.yMMMd(locale).format(selected.date)}, ${widget.formatCurrency(selected.revenue)}, ${l10n.saleCountLabel(selected.salesCount)}',
+              child: SizedBox(
+                height: 210,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTapDown: (details) =>
+                          _selectBar(details, constraints.maxWidth, isRtl),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: 1),
+                        duration: duration,
+                        curve: AppCurves.easeOut,
+                        builder: (context, progress, _) {
+                          return CustomPaint(
+                            painter: _RevenueBarsPainter(
+                              points: widget.points,
+                              selectedIndex: _selectedIndex,
+                              maximum: maximum,
+                              progress: progress,
+                              primary: theme.colorScheme.primary,
+                              gridColor: theme.colorScheme.outlineVariant,
+                              labelColor: theme.colorScheme.onSurfaceVariant,
+                              maxLabel: Digits.toLatin(compact.format(maximum)),
+                              middleLabel: Digits.toLatin(
+                                compact.format(maximum / 2),
+                              ),
+                              labelStyle:
+                                  (theme.textTheme.labelSmall ??
+                                          const TextStyle())
+                                      .copyWith(
+                                        color:
+                                            theme.colorScheme.onSurfaceVariant,
+                                      ),
+                              isRtl: isRtl,
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
             ),
-          ),
+            const SizedBox(height: 10),
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 58, end: 12),
+              child: Row(
+                children: [
+                  for (var index = 0; index < widget.points.length; index++)
+                    Expanded(
+                      child: Text(
+                        // With seven of these on a phone the labels collide, so
+                        // only alternate ones are drawn.
+                        index.isEven
+                            ? Digits.toLatin(
+                                DateFormat.E(
+                                  locale,
+                                ).format(widget.points[index].date),
+                              )
+                            : '',
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.clip,
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -187,7 +235,7 @@ class _SelectedDaySummary extends StatelessWidget {
       runSpacing: 6,
       children: [
         Text(
-          DateFormat.yMMMMd(locale).format(point.date),
+          Digits.toLatin(DateFormat.yMMMMd(locale).format(point.date)),
           style: theme.textTheme.bodyMedium?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
@@ -225,6 +273,7 @@ class _RevenueBarsPainter extends CustomPainter {
   final Color labelColor;
   final String maxLabel;
   final String middleLabel;
+  final TextStyle labelStyle;
   final bool isRtl;
 
   const _RevenueBarsPainter({
@@ -237,6 +286,7 @@ class _RevenueBarsPainter extends CustomPainter {
     required this.labelColor,
     required this.maxLabel,
     required this.middleLabel,
+    required this.labelStyle,
     required this.isRtl,
   });
 
@@ -293,10 +343,7 @@ class _RevenueBarsPainter extends CustomPainter {
       final y = top + plotHeight * index / 2;
       canvas.drawLine(Offset(plotLeft, y), Offset(plotRight, y), paint);
       final painter = TextPainter(
-        text: TextSpan(
-          text: labels[index],
-          style: TextStyle(color: labelColor, fontSize: 10),
-        ),
+        text: TextSpan(text: labels[index], style: labelStyle),
         textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
         maxLines: 1,
       )..layout(maxWidth: 52);
@@ -314,6 +361,7 @@ class _RevenueBarsPainter extends CustomPainter {
         oldDelegate.primary != primary ||
         oldDelegate.gridColor != gridColor ||
         oldDelegate.labelColor != labelColor ||
+        oldDelegate.labelStyle != labelStyle ||
         oldDelegate.isRtl != isRtl;
   }
 }

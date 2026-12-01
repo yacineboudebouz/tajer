@@ -8,6 +8,7 @@ import '../../providers/sales_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../widgets/common/empty_state.dart';
 import '../../widgets/common/loading_indicator.dart';
+import '../../widgets/common/pos_action_button.dart';
 import 'daily_revenue_chart.dart';
 import 'statistics_kpi_panel.dart';
 import 'statistics_top_products.dart';
@@ -38,6 +39,7 @@ class StatisticsScreen extends StatelessWidget {
                   )
                 : const Icon(AppIcons.refresh),
           ),
+          const PosActionButton(),
         ],
       ),
       body: Consumer<SalesProvider>(

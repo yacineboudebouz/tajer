@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/utils/animation_utils.dart';
 
@@ -32,9 +33,10 @@ class _FavoriteButtonState extends State<FavoriteButton>
       duration: AppDurations.fast,
       value: 1,
     );
-    _scale = Tween<double>(begin: 1, end: 1.35).animate(
-      CurvedAnimation(parent: _controller, curve: AppCurves.pop),
-    );
+    _scale = Tween<double>(
+      begin: 1,
+      end: 1.35,
+    ).animate(CurvedAnimation(parent: _controller, curve: AppCurves.pop));
   }
 
   @override
@@ -55,7 +57,7 @@ class _FavoriteButtonState extends State<FavoriteButton>
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = widget.isFavorite
-        ? Colors.red
+        ? AppColors.favorite
         : theme.colorScheme.onSurfaceVariant;
 
     return ScaleTransition(

@@ -1509,6 +1509,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Minimum value is {value}'**
   String minValue(num value);
+
+  /// Empty state when a search or filter returns nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches for \"{query}\"'**
+  String noResults(String query);
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save. Please try again.'**
+  String get saveFailed;
+
+  /// No description provided for @deleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not delete. Please try again.'**
+  String get deleteFailed;
+
+  /// No description provided for @favoritesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites only'**
+  String get favoritesOnly;
+
+  /// Number of line items on a sale.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No items} =1{1 item} other{{count} items}}'**
+  String itemsCount(num count);
+
+  /// Quantity times unit price, shown on a cart row.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity} × {price}'**
+  String unitPriceLine(num quantity, String price);
+
+  /// No description provided for @copySuffix.
+  ///
+  /// In en, this message translates to:
+  /// **'(Copy)'**
+  String get copySuffix;
 }
 
 class _AppLocalizationsDelegate

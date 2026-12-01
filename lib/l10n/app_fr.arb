@@ -277,5 +277,12 @@
   "requiredField": "Ce champ est obligatoire",
   "invalidPrice": "Prix invalide",
   "invalidNumber": "Numéro invalide",
-  "minValue": "La valeur minimum est {value}"
+  "minValue": "La valeur minimum est {value}",
+  "noResults": "Aucun résultat pour \"{query}\"",
+  "saveFailed": "Échec de l'enregistrement. Réessayez.",
+  "deleteFailed": "Échec de la suppression. Réessayez.",
+  "favoritesOnly": "Favoris uniquement",
+  "itemsCount": "{count, plural, =0{Aucun article} =1{1 article} other{{count} articles}}",
+  "unitPriceLine": "{quantity} × {price}",
+  "copySuffix": "(copie)"
 }

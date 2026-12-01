@@ -39,10 +39,15 @@ abstract final class AppIcons {
 
   // ---- Scanner ----
   static const flash = Iconsax.flash;
-  static const switchCamera = Iconsax.convert;
+
+  /// Swap-camera: two arrows exchanging places. (`convert` renders as a
+  /// slashed circle and reads as "camera off", so it is not used here.)
+  static const switchCamera = Iconsax.convertshape;
   static const camera = Iconsax.camera;
   static const cameraOff = Iconsax.camera_slash;
-  static const manualPrice = Iconsax.edit;
+
+  /// Manual price entry: a price tag, not a pencil. A pencil reads as "edit".
+  static const manualPrice = Iconsax.tag;
   static const otherAmount = Iconsax.money_add;
   static const calculator = Iconsax.calculator;
 
@@ -52,7 +57,11 @@ abstract final class AppIcons {
   static const minus = Iconsax.minus;
   static const remove = Iconsax.trash;
   static const delete = Iconsax.trash;
-  static const search = Iconsax.search_normal;
+
+  /// Magnifier with a handle. `search_normal` renders as a filled disc with a
+  /// detached dot, which is why search fields used to show a stray dot.
+  static const search = Iconsax.search_normal_1;
+  static const favoritesFilter = Iconsax.heart_search;
   static const refresh = Iconsax.refresh;
   static const close = Iconsax.close_circle;
   static const check = Iconsax.tick_circle;

@@ -277,5 +277,12 @@
   "requiredField": "هذا الحقل مطلوب",
   "invalidPrice": "سعر غير صالح",
   "invalidNumber": "رقم غير صالح",
-  "minValue": "الحد الأدنى للقيمة هو {value}"
+  "minValue": "الحد الأدنى للقيمة هو {value}",
+  "noResults": "لا توجد نتائج لـ \"{query}\"",
+  "saveFailed": "تعذّر الحفظ. حاول مرة أخرى.",
+  "deleteFailed": "تعذّر الحذف. حاول مرة أخرى.",
+  "favoritesOnly": "المفضلة فقط",
+  "itemsCount": "{count, plural, =0{لا عناصر} =1{عنصر واحد} two{عنصران} few{{count} عناصر} many{{count} عنصرًا} other{{count} عنصر}}",
+  "unitPriceLine": "{quantity} × {price}",
+  "copySuffix": "(نسخة)"
 }

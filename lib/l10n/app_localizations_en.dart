@@ -727,4 +727,38 @@ class AppLocalizationsEn extends AppLocalizations {
   String minValue(num value) {
     return 'Minimum value is $value';
   }
+
+  @override
+  String noResults(String query) {
+    return 'No matches for \"$query\"';
+  }
+
+  @override
+  String get saveFailed => 'Could not save. Please try again.';
+
+  @override
+  String get deleteFailed => 'Could not delete. Please try again.';
+
+  @override
+  String get favoritesOnly => 'Favourites only';
+
+  @override
+  String itemsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items',
+      one: '1 item',
+      zero: 'No items',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String unitPriceLine(num quantity, String price) {
+    return '$quantity × $price';
+  }
+
+  @override
+  String get copySuffix => '(Copy)';
 }

@@ -28,6 +28,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   late TextEditingController _stockController;
   late TextEditingController _descriptionController;
   String? _selectedCategoryId;
+  bool _isSaving = false;
 
   bool get isEditing => widget.product != null;
 
@@ -64,8 +65,10 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final currencySymbol =
-        context.read<SettingsProvider>().settings.currencySymbol;
+    final currencySymbol = context
+        .read<SettingsProvider>()
+        .settings
+        .currencySymbol;
 
     return Scaffold(
       appBar: AppBar(
@@ -174,18 +177,30 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
               maxLines: 3,
             ),
             const SizedBox(height: 24),
-            FilledButton(onPressed: _saveProduct, child: Text(l10n.save)),
+            FilledButton(
+              onPressed: _isSaving ? null : _saveProduct,
+              child: _isSaving
+                  ? const SizedBox.square(
+                      dimension: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : Text(l10n.save),
+            ),
           ],
         ),
       ),
     );
   }
 
-  void _saveProduct() {
+  Future<void> _saveProduct() async {
+    if (_isSaving) return;
     if (!_formKey.currentState!.validate()) return;
 
     final productProvider = context.read<ProductProvider>();
-    final name = _nameController.text;
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    final name = _nameController.text.trim();
     final price = double.parse(_priceController.text);
     final barcode = _barcodeController.text.isEmpty
         ? null
@@ -198,40 +213,58 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         : _descriptionController.text;
     final categoryId = _selectedCategoryId ?? '';
 
-    if (isEditing) {
-      final updatedProduct = widget.product!.copyWith(
-        name: name,
-        price: price,
-        barcode: barcode,
-        stockQuantity: stock,
-        description: description,
-        categoryId: categoryId,
+    setState(() => _isSaving = true);
+
+    final saved = isEditing
+        ? await productProvider.updateProduct(
+            widget.product!.copyWith(
+              name: name,
+              price: price,
+              barcode: barcode,
+              stockQuantity: stock,
+              description: description,
+              categoryId: categoryId,
+            ),
+          )
+        : await productProvider.addProduct(
+            name: name,
+            price: price,
+            barcode: barcode,
+            description: description,
+            categoryId: categoryId,
+            stockQuantity: stock,
+          );
+
+    if (!mounted) return;
+
+    if (!saved) {
+      // Keep the form open and say what happened. Silently popping here made a
+      // failed save look identical to a successful one.
+      setState(() => _isSaving = false);
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.saveFailed),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
       );
-      productProvider.updateProduct(updatedProduct);
-    } else {
-      productProvider.addProduct(
-        name: name,
-        price: price,
-        barcode: barcode,
-        description: description,
-        categoryId: categoryId,
-        stockQuantity: stock,
-      );
+      return;
     }
 
-    Navigator.pop(context);
+    navigator.pop();
   }
 
   void _openBarcodeScanner() {
     Navigator.push(
       context,
-      fadeSlideRoute((_) => _ProductBarcodeScanner(
-            onBarcodeScanned: (barcode) {
-              setState(() {
-                _barcodeController.text = barcode;
-              });
-            },
-          )),
+      fadeSlideRoute(
+        (_) => _ProductBarcodeScanner(
+          onBarcodeScanned: (barcode) {
+            setState(() {
+              _barcodeController.text = barcode;
+            });
+          },
+        ),
+      ),
     );
   }
 }

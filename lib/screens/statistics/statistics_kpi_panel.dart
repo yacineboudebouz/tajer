@@ -24,75 +24,72 @@ class StatisticsKpiPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final averageSale = todaySalesCount == 0
         ? 0.0
         : todayRevenue / todaySalesCount;
 
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _TodaySummary(
-            revenue: todayRevenue,
-            salesCount: todaySalesCount,
-            formatCurrency: formatCurrency,
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(vertical: 20),
-            child: Divider(height: 1),
-          ),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final columns = constraints.maxWidth >= 700 ? 4 : 2;
-              const gap = 20.0;
-              final width =
-                  (constraints.maxWidth - gap * (columns - 1)) / columns;
-              return Wrap(
-                spacing: gap,
-                runSpacing: 20,
-                children: [
-                  SizedBox(
-                    width: width,
-                    child: _MetricCell(
-                      label: AppLocalizations.of(context)!.weekRevenue,
-                      value: formatCurrency(weekRevenue),
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _TodaySummary(
+              revenue: todayRevenue,
+              salesCount: todaySalesCount,
+              formatCurrency: formatCurrency,
+            ),
+            const Padding(
+              padding: EdgeInsets.symmetric(vertical: 20),
+              child: Divider(height: 1),
+            ),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final columns = constraints.maxWidth >= 700 ? 4 : 2;
+                const gap = 20.0;
+                final width =
+                    (constraints.maxWidth - gap * (columns - 1)) / columns;
+                return Wrap(
+                  spacing: gap,
+                  runSpacing: 20,
+                  children: [
+                    SizedBox(
+                      width: width,
+                      child: _MetricCell(
+                        label: AppLocalizations.of(context)!.weekRevenue,
+                        value: formatCurrency(weekRevenue),
+                      ),
                     ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: _MetricCell(
-                      label: AppLocalizations.of(context)!.monthRevenue,
-                      value: formatCurrency(monthRevenue),
+                    SizedBox(
+                      width: width,
+                      child: _MetricCell(
+                        label: AppLocalizations.of(context)!.monthRevenue,
+                        value: formatCurrency(monthRevenue),
+                      ),
                     ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: _MetricCell(
-                      label: AppLocalizations.of(context)!.averageSale,
-                      value: formatCurrency(averageSale),
+                    SizedBox(
+                      width: width,
+                      child: _MetricCell(
+                        label: AppLocalizations.of(context)!.averageSale,
+                        value: formatCurrency(averageSale),
+                      ),
                     ),
-                  ),
-                  SizedBox(
-                    width: width,
-                    child: _MetricCell(
-                      label: AppLocalizations.of(context)!.allTimeSales,
-                      value: NumberFormat.decimalPattern(
-                        Localizations.localeOf(context).toLanguageTag(),
-                      ).format(totalSalesCount),
+                    SizedBox(
+                      width: width,
+                      child: _MetricCell(
+                        label: AppLocalizations.of(context)!.allTimeSales,
+                        value: NumberFormat.decimalPattern(
+                          Localizations.localeOf(context).toLanguageTag(),
+                        ).format(totalSalesCount),
+                      ),
                     ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
       ),
     );
   }
