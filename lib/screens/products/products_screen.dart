@@ -16,6 +16,7 @@ import '../../widgets/common/favorite_button.dart';
 import '../../widgets/common/pos_action_button.dart';
 import '../../widgets/common/shimmer_loading.dart';
 import 'product_form_screen.dart';
+import '../../widgets/common/tajer_app_bar.dart';
 
 class ProductsScreen extends StatefulWidget {
   const ProductsScreen({super.key});
@@ -83,7 +84,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
         searchQuery.isNotEmpty || selectedCategoryId != null || favoritesOnly;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: TajerAppBar(
         title: Text(l10n.productsTitle),
         actions: [
           IconButton(
@@ -181,7 +182,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   }
 
   void _showAddProductDialog() {
-    Navigator.push(context, fadeSlideRoute((_) => const ProductFormScreen()));
+    Navigator.push(context, detailRoute((_) => const ProductFormScreen()));
   }
 
   Future<void> _duplicate(BuildContext context, String productId) async {
@@ -199,7 +200,7 @@ class _ProductsScreenState extends State<ProductsScreen> {
   void _showEditProductDialog(BuildContext context, Product product) {
     Navigator.push(
       context,
-      fadeSlideRoute((_) => ProductFormScreen(product: product)),
+      detailRoute((_) => ProductFormScreen(product: product)),
     );
   }
 

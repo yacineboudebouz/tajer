@@ -11,6 +11,7 @@ import '../../widgets/common/empty_state.dart';
 import '../../widgets/common/pos_action_button.dart';
 import '../../widgets/common/shimmer_loading.dart';
 import 'sales_day_group.dart';
+import '../../widgets/common/tajer_app_bar.dart';
 
 class SalesHistoryScreen extends StatefulWidget {
   const SalesHistoryScreen({super.key});
@@ -68,7 +69,7 @@ class _SalesHistoryScreenState extends State<SalesHistoryScreen> {
     final formatCurrency = context.read<SettingsProvider>().formatCurrency;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: TajerAppBar(
         title: Text(l10n.salesTitle),
         actions: const [PosActionButton()],
       ),

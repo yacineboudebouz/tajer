@@ -12,6 +12,7 @@ import '../../widgets/common/pos_action_button.dart';
 import 'daily_revenue_chart.dart';
 import 'statistics_kpi_panel.dart';
 import 'statistics_top_products.dart';
+import '../../widgets/common/tajer_app_bar.dart';
 
 class StatisticsScreen extends StatelessWidget {
   const StatisticsScreen({super.key});
@@ -24,7 +25,7 @@ class StatisticsScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: TajerAppBar(
         title: Text(l10n.statistics),
         actions: [
           IconButton(

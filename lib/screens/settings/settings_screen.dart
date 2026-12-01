@@ -9,6 +9,7 @@ import '../../providers/settings_provider.dart';
 import '../../data/models/enums.dart';
 import 'backup_settings.dart';
 import 'shop_info_settings.dart';
+import '../../widgets/common/tajer_app_bar.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -18,7 +19,7 @@ class SettingsScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.settings)),
+      appBar: TajerAppBar(title: Text(l10n.settings)),
       body: ListView(
         children: [
           _SectionHeader(title: l10n.language),
@@ -155,7 +156,7 @@ class _ShopAndReceiptTile extends StatelessWidget {
           trailing: Icon(isRtl ? AppIcons.previous : AppIcons.next),
           onTap: () => Navigator.push(
             context,
-            fadeSlideRoute((_) => const ShopInfoScreen()),
+            detailRoute((_) => const ShopInfoScreen()),
           ),
         );
       },

@@ -21,6 +21,7 @@ import 'other_amount_cart_tile.dart';
 import 'other_amount_sheet.dart';
 import 'payment_screen.dart';
 import 'product_not_found_dialog.dart';
+import '../../widgets/common/tajer_app_bar.dart';
 
 class PosScreen extends StatefulWidget {
   const PosScreen({super.key});
@@ -145,7 +146,7 @@ class _PosScreenState extends State<PosScreen> {
   Future<void> _createProductFromScan(String barcode) async {
     await Navigator.push(
       context,
-      fadeSlideRoute((_) => ProductFormScreen(initialBarcode: barcode)),
+      detailRoute((_) => ProductFormScreen(initialBarcode: barcode)),
     );
     if (!mounted) return;
 
@@ -192,7 +193,7 @@ class _PosScreenState extends State<PosScreen> {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: TajerAppBar(
         title: Text(l10n.pos),
         actions: [
           IconButton(
@@ -381,7 +382,7 @@ class _BottomBar extends StatelessWidget {
                   onPressed: hasItems
                       ? () => Navigator.push(
                           context,
-                          fadeSlideRoute((_) => const PaymentScreen()),
+                          sheetRoute((_) => const PaymentScreen()),
                         )
                       : null,
                   icon: const Icon(AppIcons.payment),

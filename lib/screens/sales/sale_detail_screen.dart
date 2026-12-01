@@ -6,6 +6,7 @@ import '../../data/models/sale.dart';
 import '../../data/models/sale_item.dart';
 import '../../providers/settings_provider.dart';
 import '../../services/receipt_share.dart';
+import '../../widgets/common/tajer_app_bar.dart';
 
 class SaleDetailScreen extends StatelessWidget {
   final Sale sale;
@@ -19,7 +20,7 @@ class SaleDetailScreen extends StatelessWidget {
     final formatCurrency = context.read<SettingsProvider>().formatCurrency;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.saleDetails)),
+      appBar: TajerAppBar(title: Text(l10n.saleDetails)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Column(

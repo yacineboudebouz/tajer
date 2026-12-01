@@ -5,6 +5,7 @@ import '../../core/theme/app_icons.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/settings_provider.dart';
 import 'shop_receipt_preview.dart';
+import '../../widgets/common/tajer_app_bar.dart';
 
 class ShopInfoScreen extends StatefulWidget {
   const ShopInfoScreen({super.key});
@@ -152,7 +153,7 @@ class _ShopInfoScreenState extends State<ShopInfoScreen> {
         if (!didPop) _confirmDiscard();
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(l10n.shopAndReceipt)),
+        appBar: TajerAppBar(title: Text(l10n.shopAndReceipt)),
         body: ListView(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
           children: [

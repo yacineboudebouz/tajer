@@ -7,6 +7,7 @@ import '../../providers/sales_provider.dart';
 import '../../providers/settings_provider.dart';
 import '../../widgets/common/animated_counter.dart';
 import '../sales/receipt_screen.dart';
+import '../../widgets/common/tajer_app_bar.dart';
 
 class PaymentScreen extends StatefulWidget {
   const PaymentScreen({super.key});
@@ -44,7 +45,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     final formatCurrency = settings.formatCurrency;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.paymentTitle)),
+      appBar: TajerAppBar(title: Text(l10n.paymentTitle)),
       body: Consumer<CartProvider>(
         builder: (context, cartProvider, _) {
           final cart = cartProvider.activeCart;
@@ -179,7 +180,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
     cartProvider.clearActiveCart();
     messenger.showSnackBar(SnackBar(content: Text(l10n.paymentSuccess)));
-    navigator.pushReplacement(fadeSlideRoute((_) => ReceiptScreen(sale: sale)));
+    navigator.pushReplacement(receiptRoute((_) => ReceiptScreen(sale: sale)));
   }
 }
 

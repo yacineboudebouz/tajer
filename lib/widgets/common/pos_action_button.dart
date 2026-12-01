@@ -19,7 +19,7 @@ class PosActionButton extends StatelessWidget {
       icon: const Icon(AppIcons.pos),
       tooltip: l10n.pos,
       onPressed: () =>
-          Navigator.push(context, fadeSlideRoute((_) => const PosScreen())),
+          Navigator.push(context, workspaceRoute((_) => const PosScreen())),
     );
   }
 }

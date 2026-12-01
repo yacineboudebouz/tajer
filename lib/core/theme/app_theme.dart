@@ -93,16 +93,40 @@ class AppTheme {
         thickness: 1,
         color: AppColors.lightSurfaceVariant,
       ),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        type: BottomNavigationBarType.fixed,
-        elevation: 8,
-        selectedItemColor: AppColors.lightPrimary,
-        unselectedItemColor: AppColors.lightOnSurfaceVariant,
-      ),
+      // Monochrome navigation: no tinted pill, no second accent colour. The
+      // selected destination is simply the darkest ink in the bar, and its
+      // label carries more weight — readable at a glance without hue doing
+      // the work.
       navigationBarTheme: NavigationBarThemeData(
-        elevation: 8,
-        indicatorColor: AppColors.lightPrimaryContainer,
+        height: 68,
+        elevation: 0,
+        backgroundColor: AppColors.lightSurface,
+        indicatorColor: Colors.transparent,
+        // Invisible (the indicator is transparent), but this shape is also the
+        // customBorder that clips the destination's tap ripple. With a
+        // zero-radius rectangle that ripple was a hard grey square.
+        indicatorShape: const StadiumBorder(),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 11.5,
+            letterSpacing: 0.1,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected
+                ? AppColors.lightOnSurface
+                : AppColors.lightOnSurfaceVariant,
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            size: 24,
+            color: selected
+                ? AppColors.lightOnSurface
+                : AppColors.lightOnSurfaceVariant,
+          );
+        }),
       ),
     );
   }
@@ -198,16 +222,36 @@ class AppTheme {
         thickness: 1,
         color: AppColors.darkSurfaceVariant,
       ),
-      bottomNavigationBarTheme: const BottomNavigationBarThemeData(
-        type: BottomNavigationBarType.fixed,
-        elevation: 8,
-        selectedItemColor: AppColors.darkPrimary,
-        unselectedItemColor: AppColors.darkOnSurfaceVariant,
-      ),
       navigationBarTheme: NavigationBarThemeData(
-        elevation: 8,
-        indicatorColor: AppColors.darkPrimaryContainer,
+        height: 68,
+        elevation: 0,
+        backgroundColor: AppColors.darkSurface,
+        indicatorColor: Colors.transparent,
+        // Invisible (the indicator is transparent), but this shape is also the
+        // customBorder that clips the destination's tap ripple. With a
+        // zero-radius rectangle that ripple was a hard grey square.
+        indicatorShape: const StadiumBorder(),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 11.5,
+            letterSpacing: 0.1,
+            fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+            color: selected
+                ? AppColors.darkOnSurface
+                : AppColors.darkOnSurfaceVariant,
+          );
+        }),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(
+            size: 24,
+            color: selected
+                ? AppColors.darkOnSurface
+                : AppColors.darkOnSurfaceVariant,
+          );
+        }),
       ),
     );
   }

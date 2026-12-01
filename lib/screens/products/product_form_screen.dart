@@ -9,6 +9,7 @@ import '../../l10n/app_localizations.dart';
 import '../../providers/category_provider.dart';
 import '../../providers/product_provider.dart';
 import '../../providers/settings_provider.dart';
+import '../../widgets/common/tajer_app_bar.dart';
 
 class ProductFormScreen extends StatefulWidget {
   final Product? product;
@@ -71,7 +72,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
         .currencySymbol;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: TajerAppBar(
         title: Text(isEditing ? l10n.editProduct : l10n.addProduct),
       ),
       body: Form(
@@ -256,7 +257,7 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
   void _openBarcodeScanner() {
     Navigator.push(
       context,
-      fadeSlideRoute(
+      scannerRoute(
         (_) => _ProductBarcodeScanner(
           onBarcodeScanned: (barcode) {
             setState(() {
@@ -296,7 +297,7 @@ class _ProductBarcodeScannerState extends State<_ProductBarcodeScanner> {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: TajerAppBar(
         title: Text(l10n.scanBarcode),
         actions: [
           IconButton(

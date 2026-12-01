@@ -13,7 +13,7 @@ abstract final class AppIcons {
   static const dashboard = Iconsax.home_2;
   static const products = Iconsax.box;
   static const sales = Iconsax.receipt_text;
-  static const statistics = Iconsax.chart_2;
+  static const statistics = Iconsax.chart_3;
   static const settings = Iconsax.setting_2;
 
   // ---- POS / selling ----
@@ -50,6 +50,13 @@ abstract final class AppIcons {
   static const manualPrice = Iconsax.tag;
   static const otherAmount = Iconsax.money_add;
   static const calculator = Iconsax.calculator;
+
+  /// Back arrow with a stem. Taken from Material on purpose: it is the
+  /// platform's back affordance and it is declared `matchTextDirection`, so
+  /// Flutter points it the right way in Arabic without any hand mirroring.
+  /// Iconsax only offers bare chevrons or arrows inside a badge, and a bare
+  /// chevron reads as "play" at 22px.
+  static const back = Icons.arrow_back_rounded;
 
   // ---- Actions ----
   static const add = Iconsax.add;

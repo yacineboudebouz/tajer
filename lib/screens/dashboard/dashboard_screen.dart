@@ -15,6 +15,8 @@ import '../products/products_screen.dart';
 import '../sales/sales_history_screen.dart';
 import '../settings/settings_screen.dart';
 import '../statistics/statistics_screen.dart';
+import '../../widgets/common/tajer_app_bar.dart';
+import '../../widgets/common/app_navigation_bar.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -27,8 +29,9 @@ class _DashboardScreenState extends State<DashboardScreen>
     with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
   late final AnimationController _tabController;
+  late final Animation<double> _tabCurve;
   late final Animation<double> _tabFade;
-  late final Animation<Offset> _tabSlide;
+  late Animation<Offset> _tabSlide;
 
   final List<Widget> _screens = [
     const _HomeTab(),
@@ -46,15 +49,15 @@ class _DashboardScreenState extends State<DashboardScreen>
       duration: AppDurations.medium,
       value: 1,
     );
-    final curve = CurvedAnimation(
+    _tabCurve = CurvedAnimation(
       parent: _tabController,
       curve: AppCurves.easeOut,
     );
-    _tabFade = curve;
+    _tabFade = _tabCurve;
     _tabSlide = Tween<Offset>(
-      begin: const Offset(0, 0.08),
+      begin: const Offset(0.07, 0),
       end: Offset.zero,
-    ).animate(curve);
+    ).animate(_tabCurve);
   }
 
   @override
@@ -64,11 +67,26 @@ class _DashboardScreenState extends State<DashboardScreen>
   }
 
   void _goToPos() =>
-      Navigator.push(context, fadeSlideRoute((_) => const PosScreen()));
+      Navigator.push(context, workspaceRoute((_) => const PosScreen()));
 
   void _switchTab(int index) {
     if (index == _currentIndex) return;
-    setState(() => _currentIndex = index);
+
+    // Tabs sit in a row, so they move along that row: the incoming tab comes
+    // from the side you are travelling towards, mirrored in RTL. The old
+    // version slid everything up from below, which said nothing at all.
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final forward = index > _currentIndex ? 1.0 : -1.0;
+    final offset = (isRtl ? -forward : forward) * 0.07;
+
+    setState(() {
+      _currentIndex = index;
+      _tabSlide = Tween<Offset>(
+        begin: Offset(offset, 0),
+        end: Offset.zero,
+      ).animate(_tabCurve);
+    });
+
     if (context.reduceMotion) {
       _tabController.value = 1;
     } else {
@@ -90,7 +108,7 @@ class _DashboardScreenState extends State<DashboardScreen>
           child: IndexedStack(index: _currentIndex, children: _screens),
         ),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: AppNavigationBar(
         selectedIndex: _currentIndex,
         onDestinationSelected: _switchTab,
         destinations: [
@@ -148,14 +166,14 @@ class _HomeTab extends StatelessWidget {
     final theme = Theme.of(context);
 
     return Scaffold(
-      appBar: AppBar(
+      appBar: TajerAppBar(
         title: Text(l10n.appTitle),
         actions: [
           IconButton(
             icon: const Icon(AppIcons.pos),
             onPressed: () => Navigator.push(
               context,
-              fadeSlideRoute((_) => const PosScreen()),
+              workspaceRoute((_) => const PosScreen()),
             ),
           ),
         ],
@@ -345,31 +363,27 @@ class _QuickActionGrid extends StatelessWidget {
         icon: AppIcons.pos,
         label: l10n.pos,
         onTap: () =>
-            Navigator.push(context, fadeSlideRoute((_) => const PosScreen())),
+            Navigator.push(context, workspaceRoute((_) => const PosScreen())),
       ),
       _QuickActionData(
         icon: AppIcons.addProduct,
         label: l10n.addProduct,
-        onTap: () => Navigator.push(
-          context,
-          fadeSlideRoute((_) => const ProductsScreen()),
-        ),
+        onTap: () =>
+            Navigator.push(context, detailRoute((_) => const ProductsScreen())),
       ),
       _QuickActionData(
         icon: AppIcons.category,
         label: l10n.categoryTitle,
         onTap: () => Navigator.push(
           context,
-          fadeSlideRoute((_) => const CategoriesScreen()),
+          detailRoute((_) => const CategoriesScreen()),
         ),
       ),
       _QuickActionData(
         icon: AppIcons.backup,
         label: l10n.backup,
-        onTap: () => Navigator.push(
-          context,
-          fadeSlideRoute((_) => const SettingsScreen()),
-        ),
+        onTap: () =>
+            Navigator.push(context, detailRoute((_) => const SettingsScreen())),
       ),
     ];
 

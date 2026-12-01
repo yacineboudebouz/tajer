@@ -92,7 +92,7 @@ class SaleHistoryTile extends StatelessWidget {
         ),
         onTap: () => Navigator.push(
           context,
-          fadeSlideRoute((_) => SaleDetailScreen(sale: sale)),
+          detailRoute((_) => SaleDetailScreen(sale: sale)),
         ),
       ),
     );

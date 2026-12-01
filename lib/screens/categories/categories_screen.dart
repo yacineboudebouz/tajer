@@ -8,6 +8,7 @@ import '../../providers/category_provider.dart';
 import '../../widgets/common/empty_state.dart';
 import '../../widgets/common/shimmer_loading.dart';
 import '../../widgets/common/staggered_entrance.dart';
+import '../../widgets/common/tajer_app_bar.dart';
 
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
@@ -17,7 +18,7 @@ class CategoriesScreen extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.categoryTitle)),
+      appBar: TajerAppBar(title: Text(l10n.categoryTitle)),
       body: Consumer<CategoryProvider>(
         builder: (context, provider, _) {
           if (provider.isLoading) return const ShimmerCardList(itemCount: 4);

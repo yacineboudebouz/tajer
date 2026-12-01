@@ -7,6 +7,7 @@ import '../../data/models/sale_item.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/settings_provider.dart';
 import '../../services/receipt_share.dart';
+import '../../widgets/common/tajer_app_bar.dart';
 
 class ReceiptScreen extends StatelessWidget {
   final Sale sale;
@@ -20,7 +21,7 @@ class ReceiptScreen extends StatelessWidget {
     final formatCurrency = context.read<SettingsProvider>().formatCurrency;
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.receipt)),
+      appBar: TajerAppBar(title: Text(l10n.receipt)),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
         child: Center(
