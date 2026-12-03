@@ -150,9 +150,9 @@ class ProductProvider extends ChangeNotifier {
     final now = DateTime.now();
     final product = Product(
       id: const Uuid().v4(),
-      name: name,
+      name: name.trim(),
       price: price,
-      barcode: barcode,
+      barcode: _normalizeBarcode(barcode),
       description: description,
       categoryId: categoryId,
       stockQuantity: stockQuantity,
@@ -167,8 +167,19 @@ class ProductProvider extends ChangeNotifier {
     });
   }
 
+  /// Trimmed, and empty means "no barcode" rather than an empty string, so a
+  /// scan can never fail on invisible whitespace.
+  static String? _normalizeBarcode(String? value) {
+    final trimmed = value?.trim();
+    if (trimmed == null || trimmed.isEmpty) return null;
+    return trimmed;
+  }
+
   Future<bool> updateProduct(Product product) async {
-    final updated = product.copyWith(updatedAt: DateTime.now());
+    final updated = product.copyWith(
+      barcode: _normalizeBarcode(product.barcode),
+      updatedAt: DateTime.now(),
+    );
     return _runMutation(() async {
       await _repository.update(updated);
       _replaceInView(updated);

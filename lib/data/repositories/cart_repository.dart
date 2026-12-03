@@ -17,7 +17,8 @@ class CartRepository {
       whereArgs: [CartStatus.active.index],
       orderBy: 'createdAt DESC',
     );
-    if (cartRows.isEmpty) return const [];
+    // A growable list: callers store this and mutate it later.
+    if (cartRows.isEmpty) return <Cart>[];
 
     final cartIds = cartRows.map((row) => row['id'] as String).toList();
     final placeholders = List.filled(cartIds.length, '?').join(',');
@@ -34,7 +35,7 @@ class CartRepository {
 
     return cartRows.map((row) {
       final id = row['id'] as String;
-      return Cart.fromJson(row, items: itemsByCart[id] ?? const []);
+      return Cart.fromJson(row, items: itemsByCart[id] ?? <CartItem>[]);
     }).toList();
   }
 }

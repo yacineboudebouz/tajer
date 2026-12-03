@@ -765,4 +765,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get copySuffix => '(نسخة)';
+
+  @override
+  String get scanFailed => 'تعذّرت إضافة العنصر. حاول مرة أخرى.';
 }

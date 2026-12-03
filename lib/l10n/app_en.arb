@@ -332,5 +332,6 @@
       }
     }
   },
-  "copySuffix": "(Copy)"
+  "copySuffix": "(Copy)",
+  "scanFailed": "Couldn't add that item. Try again."
 }

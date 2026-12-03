@@ -284,5 +284,6 @@
   "favoritesOnly": "المفضلة فقط",
   "itemsCount": "{count, plural, =0{لا عناصر} =1{عنصر واحد} two{عنصران} few{{count} عناصر} many{{count} عنصرًا} other{{count} عنصر}}",
   "unitPriceLine": "{quantity} × {price}",
-  "copySuffix": "(نسخة)"
+  "copySuffix": "(نسخة)",
+  "scanFailed": "تعذّرت إضافة العنصر. حاول مرة أخرى."
 }

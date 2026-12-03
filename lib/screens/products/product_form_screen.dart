@@ -203,9 +203,8 @@ class _ProductFormScreenState extends State<ProductFormScreen> {
     final l10n = AppLocalizations.of(context)!;
     final name = _nameController.text.trim();
     final price = double.parse(_priceController.text);
-    final barcode = _barcodeController.text.isEmpty
-        ? null
-        : _barcodeController.text;
+    final trimmedBarcode = _barcodeController.text.trim();
+    final barcode = trimmedBarcode.isEmpty ? null : trimmedBarcode;
     final stock = _stockController.text.isEmpty
         ? null
         : int.parse(_stockController.text);

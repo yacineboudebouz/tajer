@@ -761,4 +761,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get copySuffix => '(Copy)';
+
+  @override
+  String get scanFailed => 'Couldn\'t add that item. Try again.';
 }

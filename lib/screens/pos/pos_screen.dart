@@ -74,7 +74,11 @@ class _PosScreenState extends State<PosScreen> {
       if (!mounted) return;
 
       if (product != null) {
-        await cartProvider.addProductToCart(product);
+        final added = await cartProvider.addProductToCart(product);
+        if (!added && mounted) {
+          _showScanFailed();
+          return;
+        }
         if (settings.soundFeedback) {
           await _audioPlayer.stop();
           // Beep failures must never wedge the scanner.
@@ -87,13 +91,23 @@ class _PosScreenState extends State<PosScreen> {
       } else {
         await _showProductNotFoundDialog(code);
       }
-    } catch (_) {
-      // Swallow so the finally block always resets _isProcessing; otherwise a
-      // single failure leaves every later scan silently ignored until the
-      // screen is recreated (app restart).
+    } catch (error) {
+      // Never fail silently: a swallowed scan error is indistinguishable from
+      // a scanner that simply does not work.
+      debugPrint('POS scan failed: $error');
+      if (mounted) _showScanFailed();
     } finally {
       if (mounted) _isProcessing = false;
     }
+  }
+
+  void _showScanFailed() {
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.scanFailed)),
+      );
   }
 
   /// Pauses the camera, tolerating lifecycle errors from mobile_scanner.

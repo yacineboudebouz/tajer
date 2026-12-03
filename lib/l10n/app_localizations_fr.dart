@@ -762,4 +762,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get copySuffix => '(copie)';
+
+  @override
+  String get scanFailed => 'Impossible d\'ajouter cet article. Réessayez.';
 }

@@ -10,34 +10,57 @@ import '../data/repositories/cart_repository.dart';
 
 class CartProvider extends ChangeNotifier {
   final CartRepository _repository;
+  final DatabaseHelper _databaseHelper;
   List<Cart> _carts = [];
   String? _activeCartId;
   bool _isLoading = false;
+
+  /// Bumped by every local mutation. [loadCarts] runs in the background, and
+  /// without this a slow first load could land after a cart was created and
+  /// wipe it — which made the first scan of a session silently do nothing.
+  int _revision = 0;
+
+  /// Last failure, so the UI can say what went wrong instead of nothing.
+  String? _error;
 
   List<Cart> get carts =>
       _carts.where((c) => c.status == CartStatus.active).toList();
   Cart? get activeCart =>
       _carts.where((c) => c.id == _activeCartId).firstOrNull;
   bool get isLoading => _isLoading;
+  String? get error => _error;
 
   int get cartCount => carts.length;
 
-  CartProvider({CartRepository? repository})
-    : _repository = repository ?? CartRepository() {
+  CartProvider({CartRepository? repository, DatabaseHelper? databaseHelper})
+    : _databaseHelper = databaseHelper ?? DatabaseHelper(),
+      _repository =
+          repository ?? CartRepository(databaseHelper: databaseHelper) {
     loadCarts();
   }
 
   Future<void> loadCarts() async {
+    final revisionAtStart = _revision;
     _isLoading = true;
     notifyListeners();
 
     try {
-      _carts = await _repository.fetchActiveCarts();
-      final activeStillExists = _carts.any((cart) => cart.id == _activeCartId);
-      if (!activeStillExists) {
-        _activeCartId = _carts.firstOrNull?.id;
+      final loaded = await _repository.fetchActiveCarts();
+      // A cart was created or changed while this query was in flight; the
+      // result is already out of date, so keep the local state.
+      if (revisionAtStart == _revision) {
+        // Copy: never adopt a list we might not be allowed to mutate.
+        _carts = List<Cart>.of(loaded);
+        final activeStillExists = _carts.any(
+          (cart) => cart.id == _activeCartId,
+        );
+        if (!activeStillExists) {
+          _activeCartId = _carts.firstOrNull?.id;
+        }
       }
-    } catch (_) {}
+    } catch (error) {
+      _error = error.toString();
+    }
 
     _isLoading = false;
     notifyListeners();
@@ -48,7 +71,8 @@ class CartProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> createCart({String? name}) async {
+  Future<bool> createCart({String? name}) async {
+    _error = null;
     final now = DateTime.now();
     final cartNumber = _carts.length + 1;
     final cart = Cart(
@@ -61,12 +85,18 @@ class CartProvider extends ChangeNotifier {
     );
 
     try {
-      final db = await DatabaseHelper().database;
+      final db = await _databaseHelper.database;
       await db.insert('carts', cart.toJson());
       _carts.insert(0, cart);
       _activeCartId = cart.id;
+      _revision++;
       notifyListeners();
-    } catch (_) {}
+      return true;
+    } catch (error) {
+      _error = error.toString();
+      notifyListeners();
+      return false;
+    }
   }
 
   Future<void> renameCart(String cartId, String newName) async {
@@ -79,7 +109,7 @@ class CartProvider extends ChangeNotifier {
     );
 
     try {
-      final db = await DatabaseHelper().database;
+      final db = await _databaseHelper.database;
       await db.update(
         'carts',
         updated.toJson(),
@@ -91,21 +121,29 @@ class CartProvider extends ChangeNotifier {
     } catch (_) {}
   }
 
-  Future<void> addProductToCart(Product product, {int quantity = 1}) async {
-    if (activeCart == null) {
-      await createCart();
-    }
+  /// Returns false when the item could not be added, so the caller can say so
+  /// rather than failing silently.
+  Future<bool> addProductToCart(Product product, {int quantity = 1}) async {
+    _error = null;
 
-    final cartId = activeCart!.id;
-    final existingIndex = activeCart!.items.indexWhere(
+    var cart = activeCart;
+    if (cart == null) {
+      final created = await createCart();
+      if (!created) return false;
+      cart = activeCart;
+    }
+    if (cart == null) return false;
+
+    final cartId = cart.id;
+    final existingIndex = cart.items.indexWhere(
       (item) => item.productId == product.id && !item.isManualPrice,
     );
 
     try {
-      final db = await DatabaseHelper().database;
+      final db = await _databaseHelper.database;
 
       if (existingIndex != -1) {
-        final existingItem = activeCart!.items[existingIndex];
+        final existingItem = cart.items[existingIndex];
         final updatedItem = existingItem.copyWith(
           quantity: existingItem.quantity + quantity,
         );
@@ -146,21 +184,33 @@ class CartProvider extends ChangeNotifier {
           );
         }
       }
+      _revision++;
       notifyListeners();
-    } catch (_) {}
+      return true;
+    } catch (error) {
+      _error = error.toString();
+      notifyListeners();
+      return false;
+    }
   }
 
-  Future<void> addManualPriceItem({
+  Future<bool> addManualPriceItem({
     required String name,
     required double price,
     int quantity = 1,
     String productId = 'manual',
   }) async {
-    if (activeCart == null) {
-      await createCart();
-    }
+    _error = null;
 
-    final cartId = activeCart!.id;
+    var cart = activeCart;
+    if (cart == null) {
+      final created = await createCart();
+      if (!created) return false;
+      cart = activeCart;
+    }
+    if (cart == null) return false;
+
+    final cartId = cart.id;
 
     final newItem = CartItem(
       id: const Uuid().v4(),
@@ -174,7 +224,7 @@ class CartProvider extends ChangeNotifier {
     );
 
     try {
-      final db = await DatabaseHelper().database;
+      final db = await _databaseHelper.database;
       await db.insert('cart_items', newItem.toJson());
 
       final cartIndex = _carts.indexWhere((c) => c.id == cartId);
@@ -186,8 +236,14 @@ class CartProvider extends ChangeNotifier {
           updatedAt: DateTime.now(),
         );
       }
+      _revision++;
       notifyListeners();
-    } catch (_) {}
+      return true;
+    } catch (error) {
+      _error = error.toString();
+      notifyListeners();
+      return false;
+    }
   }
 
   Future<void> addOtherAmount({
@@ -219,7 +275,7 @@ class CartProvider extends ChangeNotifier {
     );
 
     try {
-      final db = await DatabaseHelper().database;
+      final db = await _databaseHelper.database;
       await db.update(
         'cart_items',
         updatedItem.toJson(),
@@ -239,7 +295,7 @@ class CartProvider extends ChangeNotifier {
 
   Future<void> removeItem(String itemId) async {
     try {
-      final db = await DatabaseHelper().database;
+      final db = await _databaseHelper.database;
       await db.delete('cart_items', where: 'id = ?', whereArgs: [itemId]);
 
       final cartIndex = _carts.indexWhere((c) => c.id == _activeCartId);
@@ -257,7 +313,7 @@ class CartProvider extends ChangeNotifier {
 
   Future<void> clearCart(String cartId) async {
     try {
-      final db = await DatabaseHelper().database;
+      final db = await _databaseHelper.database;
       await db.delete('cart_items', where: 'cartId = ?', whereArgs: [cartId]);
 
       final index = _carts.indexWhere((c) => c.id == cartId);
@@ -287,7 +343,7 @@ class CartProvider extends ChangeNotifier {
     );
 
     try {
-      final db = await DatabaseHelper().database;
+      final db = await _databaseHelper.database;
       await db.update(
         'carts',
         updated.toJson(),
@@ -305,7 +361,7 @@ class CartProvider extends ChangeNotifier {
 
   Future<void> deleteCart(String cartId) async {
     try {
-      final db = await DatabaseHelper().database;
+      final db = await _databaseHelper.database;
       await db.delete('cart_items', where: 'cartId = ?', whereArgs: [cartId]);
       await db.delete('carts', where: 'id = ?', whereArgs: [cartId]);
 

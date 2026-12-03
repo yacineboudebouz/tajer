@@ -52,11 +52,16 @@ class ProductRepository {
   }
 
   Future<Product?> findByBarcode(String barcode) async {
+    final code = barcode.trim();
+    if (code.isEmpty) return null;
+
     final db = await _databaseHelper.database;
     final rows = await db.query(
       'products',
-      where: 'barcode = ?',
-      whereArgs: [barcode],
+      // The exact match keeps the barcode index in play; TRIM() also catches
+      // rows saved before barcodes were normalised on write.
+      where: 'barcode = ? OR TRIM(barcode) = ?',
+      whereArgs: [code, code],
       orderBy: 'updatedAt DESC',
       limit: 1,
     );

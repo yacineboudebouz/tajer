@@ -1551,6 +1551,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'(Copy)'**
   String get copySuffix;
+
+  /// No description provided for @scanFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t add that item. Try again.'**
+  String get scanFailed;
 }
 
 class _AppLocalizationsDelegate

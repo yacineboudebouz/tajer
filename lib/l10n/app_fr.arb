@@ -284,5 +284,6 @@
   "favoritesOnly": "Favoris uniquement",
   "itemsCount": "{count, plural, =0{Aucun article} =1{1 article} other{{count} articles}}",
   "unitPriceLine": "{quantity} × {price}",
-  "copySuffix": "(copie)"
+  "copySuffix": "(copie)",
+  "scanFailed": "Impossible d'ajouter cet article. Réessayez."
 }
