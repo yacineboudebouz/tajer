@@ -55,15 +55,22 @@ class ProductProvider extends ChangeNotifier {
         favoritesOnly: _showFavoritesOnly,
         sortType: _sortType,
       );
-      final count = await _repository.countProducts(
-        searchQuery: _searchQuery,
-        categoryId: _categoryFilter,
-        favoritesOnly: _showFavoritesOnly,
-      );
       if (requestId != _requestId) return;
       _products = page.items;
       _hasMore = page.hasMore;
-      _totalCount = count;
+      // Count is secondary metadata: fetch it after the page is applied so a
+      // slow count query can never delay (or, via a later assignment,
+      // overwrite) the freshly loaded list.
+      try {
+        final count = await _repository.countProducts(
+          searchQuery: _searchQuery,
+          categoryId: _categoryFilter,
+          favoritesOnly: _showFavoritesOnly,
+        );
+        if (requestId == _requestId) _totalCount = count;
+      } catch (_) {
+        // Keep the previous count; the list itself is already correct.
+      }
     } catch (error) {
       if (requestId == _requestId) _error = error.toString();
     } finally {

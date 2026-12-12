@@ -13,7 +13,7 @@ void main() {
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfi;
 
-  final helper = DatabaseHelper.forTest();
+  final helper = DatabaseHelper.forTest(databaseName: 'product_scan_flow_test.db');
   late String databasePath;
 
   setUpAll(() async {
@@ -35,8 +35,12 @@ void main() {
       final provider = ProductProvider(
         repository: ProductRepository(databaseHelper: helper),
       );
-      // Let the constructor's initial loadProducts finish.
-      await Future<void>.delayed(const Duration(milliseconds: 50));
+      // Wait for the constructor's initial load to actually finish instead
+      // of sleeping a fixed duration (flaky under parallel CI load).
+      await Future.doWhile(() async {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+        return provider.isLoading;
+      });
 
       await provider.addProduct(
         name: 'Fresh Product',
@@ -44,7 +48,6 @@ void main() {
         barcode: 'BC-999',
         categoryId: '',
       );
-      await Future<void>.delayed(const Duration(milliseconds: 50));
 
       expect(provider.error, isNull);
       expect(provider.products.map((p) => p.name), contains('Fresh Product'));

@@ -55,18 +55,9 @@ void main() {
 
     expect(tester.takeException(), isNull);
 
-    // Only alternate labels are drawn, so at most four day names are visible.
-    final dayLabels = <String>[];
-    for (final element in find.byType(Text).evaluate()) {
-      final data = (element.widget as Text).data;
-      if (data != null &&
-          data.isNotEmpty &&
-          !data.contains(' ') &&
-          data.length <= 10) {
-        dayLabels.add(data);
-      }
-    }
-    expect(dayLabels.length, lessThanOrEqualTo(4));
+    // All seven weekday labels render; each is scaled down to fit its slot
+    // instead of colliding with its neighbours.
+    expect(find.byType(FittedBox), findsNWidgets(7));
   });
 }
 

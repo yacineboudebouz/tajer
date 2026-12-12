@@ -223,16 +223,20 @@ class _DailyRevenueChartState extends State<DailyRevenueChart> {
             const SizedBox(height: 14),
             Row(
               children: [
-                Text(
-                  l10n.peakDay(DateFormat.EEEE(locale).format(peak!.date)),
-                  style: paperBodyStyle(
-                    context,
-                    size: 13.5,
-                    weight: FontWeight.w500,
-                    color: paper.ink,
+                Expanded(
+                  child: Text(
+                    l10n.peakDay(DateFormat.EEEE(locale).format(peak!.date)),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: paperBodyStyle(
+                      context,
+                      size: 13.5,
+                      weight: FontWeight.w500,
+                      color: paper.ink,
+                    ),
                   ),
                 ),
-                const Spacer(),
+                const SizedBox(width: 12),
                 Text(
                   widget.formatCurrency(peak.revenue),
                   style:

@@ -119,14 +119,18 @@ class _KpiCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 10),
-          AnimatedCounter(
-            value: value,
-            formatter: formatter,
-            style: paperDisplayStyle(
-              context,
-              size: 24,
-              weight: FontWeight.w600,
-              color: paper.ink,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: AnimatedCounter(
+              value: value,
+              formatter: formatter,
+              style: paperDisplayStyle(
+                context,
+                size: 24,
+                weight: FontWeight.w600,
+                color: paper.ink,
+              ),
             ),
           ),
         ],

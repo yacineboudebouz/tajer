@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:tajer/core/theme/app_colors.dart';
 import 'package:tajer/core/theme/app_icons.dart';
 import 'package:tajer/core/theme/app_theme.dart';
 import 'package:tajer/l10n/app_localizations.dart';
@@ -12,55 +13,58 @@ import 'package:tajer/widgets/common/app_navigation_bar.dart';
 void main() {
   for (final locale in const [Locale('ar'), Locale('en'), Locale('fr')]) {
     for (final width in const [320.0, 360.0]) {
-      testWidgets('bar is monochrome and ripple-free (${locale.languageCode} '
-          '$width)', (tester) async {
-        await tester.binding.setSurfaceSize(Size(width, 640));
-        addTearDown(() => tester.binding.setSurfaceSize(null));
+      testWidgets(
+        'bar has the pill indicator and no ripple (${locale.languageCode} '
+        '$width)',
+        (tester) async {
+          await tester.binding.setSurfaceSize(Size(width, 640));
+          addTearDown(() => tester.binding.setSurfaceSize(null));
 
-        await tester.pumpWidget(_Harness(locale: locale));
-        await tester.pumpAndSettle();
+          await tester.pumpWidget(_Harness(locale: locale));
+          await tester.pumpAndSettle();
 
-        expect(tester.takeException(), isNull);
+          expect(tester.takeException(), isNull);
 
-        final theme = Theme.of(tester.element(find.byType(NavigationBar)));
-        expect(theme.splashFactory, AppNavigationBar.splashFactory);
-        expect(theme.splashColor, Colors.transparent);
-        expect(theme.highlightColor, Colors.transparent);
+          final theme = Theme.of(tester.element(find.byType(NavigationBar)));
+          expect(theme.splashFactory, AppNavigationBar.splashFactory);
+          expect(theme.splashColor, Colors.transparent);
+          expect(theme.highlightColor, Colors.transparent);
 
-        // Monochrome: no tinted indicator behind the active destination.
-        final navTheme = theme.navigationBarTheme;
-        expect(navTheme.indicatorColor, Colors.transparent);
-        expect(navTheme.indicatorShape, isA<StadiumBorder>());
-        expect(
-          navTheme.labelBehavior,
-          NavigationDestinationLabelBehavior.alwaysShow,
-        );
+          // Monochrome: no tinted indicator behind the active destination.
+          final navTheme = theme.navigationBarTheme;
+          expect(navTheme.indicatorColor, AppColors.navPill);
+          expect(navTheme.indicatorShape, isA<StadiumBorder>());
+          expect(
+            navTheme.labelBehavior,
+            NavigationDestinationLabelBehavior.alwaysShow,
+          );
 
-        // Labels are visible and inside the bar.
-        final labels = AppLocalizations.of(
-          tester.element(find.byType(NavigationBar)),
-        )!;
-        final barTop = tester.getTopLeft(find.byType(NavigationBar)).dy;
-        for (final label in [
-          labels.dashboard,
-          labels.products,
-          labels.sales,
-          labels.statistics,
-          labels.settings,
-        ]) {
-          expect(find.text(label), findsOneWidget);
-          expect(tester.getRect(find.text(label)).top, greaterThan(barTop));
-        }
+          // Labels are visible and inside the bar.
+          final labels = AppLocalizations.of(
+            tester.element(find.byType(NavigationBar)),
+          )!;
+          final barTop = tester.getTopLeft(find.byType(NavigationBar)).dy;
+          for (final label in [
+            labels.dashboard,
+            labels.products,
+            labels.sales,
+            labels.statistics,
+            labels.settings,
+          ]) {
+            expect(find.text(label), findsOneWidget);
+            expect(tester.getRect(find.text(label)).top, greaterThan(barTop));
+          }
 
-        // Pressing still works, it just draws nothing.
-        final gesture = await tester.startGesture(
-          tester.getCenter(find.byIcon(AppIcons.sales)),
-        );
-        await tester.pump(const Duration(milliseconds: 200));
-        expect(tester.takeException(), isNull);
-        await gesture.up();
-        await tester.pumpAndSettle();
-      });
+          // Pressing still works, it just draws nothing.
+          final gesture = await tester.startGesture(
+            tester.getCenter(find.byIcon(AppIcons.sales)),
+          );
+          await tester.pump(const Duration(milliseconds: 200));
+          expect(tester.takeException(), isNull);
+          await gesture.up();
+          await tester.pumpAndSettle();
+        },
+      );
     }
   }
 }

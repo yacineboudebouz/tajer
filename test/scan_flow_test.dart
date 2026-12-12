@@ -16,7 +16,7 @@ void main() {
   sqfliteFfiInit();
   databaseFactory = databaseFactoryFfi;
 
-  final helper = DatabaseHelper.forTest();
+  final helper = DatabaseHelper.forTest(databaseName: 'scan_flow_test.db');
   late String databasePath;
 
   setUpAll(() async {
