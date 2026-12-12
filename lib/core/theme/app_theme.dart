@@ -100,11 +100,8 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         height: 68,
         elevation: 0,
-        backgroundColor: AppColors.lightSurface,
-        indicatorColor: Colors.transparent,
-        // Invisible (the indicator is transparent), but this shape is also the
-        // customBorder that clips the destination's tap ripple. With a
-        // zero-radius rectangle that ripple was a hard grey square.
+        backgroundColor: AppColors.paper,
+        indicatorColor: AppColors.navPill,
         indicatorShape: const StadiumBorder(),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
@@ -113,18 +110,14 @@ class AppTheme {
             fontSize: 11.5,
             letterSpacing: 0.1,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected
-                ? AppColors.lightOnSurface
-                : AppColors.lightOnSurfaceVariant,
+            color: selected ? AppColors.ink : AppColors.warmMuted,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
             size: 24,
-            color: selected
-                ? AppColors.lightOnSurface
-                : AppColors.lightOnSurfaceVariant,
+            color: selected ? AppColors.ink : AppColors.warmMuted,
           );
         }),
       ),
@@ -225,11 +218,8 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         height: 68,
         elevation: 0,
-        backgroundColor: AppColors.darkSurface,
-        indicatorColor: Colors.transparent,
-        // Invisible (the indicator is transparent), but this shape is also the
-        // customBorder that clips the destination's tap ripple. With a
-        // zero-radius rectangle that ripple was a hard grey square.
+        backgroundColor: AppColors.paperDark,
+        indicatorColor: AppColors.navPillDark,
         indicatorShape: const StadiumBorder(),
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
@@ -238,18 +228,14 @@ class AppTheme {
             fontSize: 11.5,
             letterSpacing: 0.1,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-            color: selected
-                ? AppColors.darkOnSurface
-                : AppColors.darkOnSurfaceVariant,
+            color: selected ? AppColors.inkDark : AppColors.warmMutedDark,
           );
         }),
         iconTheme: WidgetStateProperty.resolveWith((states) {
           final selected = states.contains(WidgetState.selected);
           return IconThemeData(
             size: 24,
-            color: selected
-                ? AppColors.darkOnSurface
-                : AppColors.darkOnSurfaceVariant,
+            color: selected ? AppColors.inkDark : AppColors.warmMutedDark,
           );
         }),
       ),

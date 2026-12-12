@@ -69,10 +69,9 @@ class _StatisticsHarness extends StatelessWidget {
           child: Column(
             children: [
               StatisticsKpiPanel(
-                todayRevenue: 15200,
                 weekRevenue: 86400,
                 monthRevenue: 312000,
-                todaySalesCount: 42,
+                averageSale: 362,
                 totalSalesCount: 840,
                 formatCurrency: _formatCurrency,
               ),

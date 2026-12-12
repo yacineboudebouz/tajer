@@ -1,236 +1,136 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' show DateFormat, NumberFormat;
+import 'package:intl/intl.dart' show NumberFormat;
 
+import '../../core/utils/digits.dart';
 import '../../l10n/app_localizations.dart';
 import '../../widgets/common/animated_counter.dart';
+import '../../widgets/common/paper_header.dart';
 
+/// The four headline figures under today's revenue: stored as a 2×2 grid of
+/// paper cards, label small-caps above a serif value.
 class StatisticsKpiPanel extends StatelessWidget {
-  final double todayRevenue;
   final double weekRevenue;
   final double monthRevenue;
-  final int todaySalesCount;
+  final double averageSale;
   final int totalSalesCount;
   final String Function(double) formatCurrency;
 
   const StatisticsKpiPanel({
     super.key,
-    required this.todayRevenue,
     required this.weekRevenue,
     required this.monthRevenue,
-    required this.todaySalesCount,
+    required this.averageSale,
     required this.totalSalesCount,
     required this.formatCurrency,
   });
 
   @override
   Widget build(BuildContext context) {
-    final averageSale = todaySalesCount == 0
-        ? 0.0
-        : todayRevenue / todaySalesCount;
+    final l10n = AppLocalizations.of(context)!;
+    final paper = PaperPalette.of(context);
+    final localeName = Localizations.localeOf(context).toLanguageTag();
+    String countFormatter(double value) => Digits.toLatin(
+      NumberFormat.decimalPattern(localeName).format(value.toInt()),
+    );
 
-    return Card(
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Column(
+      children: [
+        Row(
           children: [
-            _TodaySummary(
-              revenue: todayRevenue,
-              salesCount: todaySalesCount,
-              formatCurrency: formatCurrency,
+            Expanded(
+              child: _KpiCard(
+                paper: paper,
+                label: paperSmallCaps(context, l10n.weeklyRevenue),
+                value: weekRevenue,
+                formatter: formatCurrency,
+              ),
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(vertical: 20),
-              child: Divider(height: 1),
-            ),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final columns = constraints.maxWidth >= 700 ? 4 : 2;
-                const gap = 20.0;
-                final width =
-                    (constraints.maxWidth - gap * (columns - 1)) / columns;
-                return Wrap(
-                  spacing: gap,
-                  runSpacing: 20,
-                  children: [
-                    SizedBox(
-                      width: width,
-                      child: _MetricCell(
-                        label: AppLocalizations.of(context)!.weekRevenue,
-                        value: formatCurrency(weekRevenue),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: _MetricCell(
-                        label: AppLocalizations.of(context)!.monthRevenue,
-                        value: formatCurrency(monthRevenue),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: _MetricCell(
-                        label: AppLocalizations.of(context)!.averageSale,
-                        value: formatCurrency(averageSale),
-                      ),
-                    ),
-                    SizedBox(
-                      width: width,
-                      child: _MetricCell(
-                        label: AppLocalizations.of(context)!.allTimeSales,
-                        value: NumberFormat.decimalPattern(
-                          Localizations.localeOf(context).toLanguageTag(),
-                        ).format(totalSalesCount),
-                      ),
-                    ),
-                  ],
-                );
-              },
+            const SizedBox(width: 12),
+            Expanded(
+              child: _KpiCard(
+                paper: paper,
+                label: paperSmallCaps(context, l10n.monthlyRevenue),
+                value: monthRevenue,
+                formatter: formatCurrency,
+              ),
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _KpiCard(
+                paper: paper,
+                label: paperSmallCaps(context, l10n.averageSale),
+                value: averageSale,
+                formatter: formatCurrency,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _KpiCard(
+                paper: paper,
+                label: paperSmallCaps(context, l10n.allTimeSales),
+                value: totalSalesCount.toDouble(),
+                formatter: countFormatter,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
 
-class _TodaySummary extends StatelessWidget {
-  final double revenue;
-  final int salesCount;
-  final String Function(double) formatCurrency;
+class _KpiCard extends StatelessWidget {
+  final PaperPalette paper;
+  final String label;
+  final double value;
+  final String Function(double) formatter;
 
-  const _TodaySummary({
-    required this.revenue,
-    required this.salesCount,
-    required this.formatCurrency,
+  const _KpiCard({
+    required this.paper,
+    required this.label,
+    required this.value,
+    required this.formatter,
   });
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-    final date = DateFormat.yMMMMd(locale).format(DateTime.now());
-
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final revenueBlock = Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              date,
-              style: theme.textTheme.labelMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: paper.card,
+        border: Border.all(color: paper.border),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: paperBodyStyle(
+              context,
+              size: 11,
+              weight: FontWeight.w600,
+              color: paper.muted,
+              letterSpacing: paperCapsSpacing(context),
             ),
-            const SizedBox(height: 8),
-            Text(
-              l10n.todayRevenue,
-              style: theme.textTheme.bodyMedium?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+          ),
+          const SizedBox(height: 10),
+          AnimatedCounter(
+            value: value,
+            formatter: formatter,
+            style: paperDisplayStyle(
+              context,
+              size: 24,
+              weight: FontWeight.w600,
+              color: paper.ink,
             ),
-            const SizedBox(height: 2),
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: AlignmentDirectional.centerStart,
-              child: AnimatedCounter(
-                value: revenue,
-                formatter: formatCurrency,
-                style: theme.textTheme.headlineLarge?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: -0.8,
-                ),
-              ),
-            ),
-          ],
-        );
-        final salesBlock = _TodaySalesCount(count: salesCount);
-
-        if (constraints.maxWidth >= 500) {
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Expanded(child: revenueBlock),
-              const SizedBox(width: 24),
-              salesBlock,
-            ],
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [revenueBlock, const SizedBox(height: 20), salesBlock],
-        );
-      },
-    );
-  }
-}
-
-class _TodaySalesCount extends StatelessWidget {
-  final int count;
-
-  const _TodaySalesCount({required this.count});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          count.toString(),
-          style: theme.textTheme.headlineSmall?.copyWith(
-            color: theme.colorScheme.primary,
-            fontWeight: FontWeight.w900,
-            fontFeatures: const [FontFeature.tabularFigures()],
           ),
-        ),
-        Text(
-          l10n.salesToday,
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _MetricCell extends StatelessWidget {
-  final String label;
-  final String value;
-
-  const _MetricCell({required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.labelMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          value,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.w800,
-            fontFeatures: const [FontFeature.tabularFigures()],
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

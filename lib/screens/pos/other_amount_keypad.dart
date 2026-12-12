@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/app_icons.dart';
+import '../../widgets/common/paper_header.dart';
 
 class OtherAmountKeypad extends StatelessWidget {
   final ValueChanged<String> onDigit;
@@ -25,49 +26,50 @@ class OtherAmountKeypad extends StatelessWidget {
       childAspectRatio: 2.15,
       children: [
         for (final keyValue in _keys)
-          _NumberKey(label: keyValue, onPressed: () => onDigit(keyValue)),
-        _BackspaceKey(onPressed: onBackspace),
+          _Key(label: keyValue, onPressed: () => onDigit(keyValue)),
+        _Key(
+          onPressed: onBackspace,
+          child: const Icon(AppIcons.backspace, size: 20),
+        ),
       ],
     );
   }
 }
 
-class _NumberKey extends StatelessWidget {
-  final String label;
+class _Key extends StatelessWidget {
+  final String? label;
+  final Widget? child;
   final VoidCallback onPressed;
 
-  const _NumberKey({required this.label, required this.onPressed});
+  const _Key({this.label, this.child, required this.onPressed});
 
   @override
   Widget build(BuildContext context) {
-    return FilledButton.tonal(
-      onPressed: onPressed,
-      style: FilledButton.styleFrom(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-      child: Text(
-        label,
-        style: Theme.of(
-          context,
-        ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-      ),
-    );
-  }
-}
+    final paper = PaperPalette.of(context);
 
-class _BackspaceKey extends StatelessWidget {
-  final VoidCallback onPressed;
-
-  const _BackspaceKey({required this.onPressed});
-
-  @override
-  Widget build(BuildContext context) {
-    return OutlinedButton(
-      onPressed: onPressed,
-      style: OutlinedButton.styleFrom(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+    return Material(
+      color: paper.bg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: paper.border),
       ),
-      child: const Icon(AppIcons.backspace),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onPressed,
+        child: Center(
+          child:
+              child ??
+              Text(
+                label!,
+                style: paperBodyStyle(
+                  context,
+                  size: 20,
+                  weight: FontWeight.w600,
+                  color: paper.ink,
+                ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+              ),
+        ),
+      ),
     );
   }
 }

@@ -19,6 +19,7 @@ class ProductProvider extends ChangeNotifier {
   ProductSortType _sortType = ProductSortType.recentlyAdded;
   bool _showFavoritesOnly = false;
   int _requestId = 0;
+  int _totalCount = 0;
 
   ProductProvider({ProductRepository? repository})
     : _repository = repository ?? ProductRepository() {
@@ -34,6 +35,9 @@ class ProductProvider extends ChangeNotifier {
   String? get categoryFilter => _categoryFilter;
   ProductSortType get sortType => _sortType;
   bool get showFavoritesOnly => _showFavoritesOnly;
+
+  /// Products matching the current filters/search (for "All (6)" labels).
+  int get totalCount => _totalCount;
 
   Future<void> loadProducts() async {
     final requestId = ++_requestId;
@@ -51,9 +55,15 @@ class ProductProvider extends ChangeNotifier {
         favoritesOnly: _showFavoritesOnly,
         sortType: _sortType,
       );
+      final count = await _repository.countProducts(
+        searchQuery: _searchQuery,
+        categoryId: _categoryFilter,
+        favoritesOnly: _showFavoritesOnly,
+      );
       if (requestId != _requestId) return;
       _products = page.items;
       _hasMore = page.hasMore;
+      _totalCount = count;
     } catch (error) {
       if (requestId == _requestId) _error = error.toString();
     } finally {

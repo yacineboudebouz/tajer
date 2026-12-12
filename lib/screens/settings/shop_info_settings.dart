@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/theme/app_icons.dart';
+import '../../core/theme/app_colors.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/settings_provider.dart';
-import 'shop_receipt_preview.dart';
+import '../../widgets/common/paper_header.dart';
 import '../../widgets/common/tajer_app_bar.dart';
+import 'shop_receipt_preview.dart';
 
 class ShopInfoScreen extends StatefulWidget {
   const ShopInfoScreen({super.key});
@@ -119,17 +120,43 @@ class _ShopInfoScreenState extends State<ShopInfoScreen> {
 
   Future<void> _confirmDiscard() async {
     final l10n = AppLocalizations.of(context)!;
+    final paper = PaperPalette.of(context);
     final discard = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
+        backgroundColor: paper.card,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24),
+        titleTextStyle: paperDisplayStyle(
+          dialogContext,
+          size: 21,
+          weight: FontWeight.w600,
+          color: paper.ink,
+        ),
+        contentTextStyle: paperBodyStyle(
+          dialogContext,
+          size: 14.5,
+          weight: FontWeight.w400,
+          color: paper.muted,
+        ),
         title: Text(l10n.discardChanges),
         content: Text(l10n.unsavedChanges),
         actions: [
           TextButton(
+            style: TextButton.styleFrom(foregroundColor: paper.ink),
             onPressed: () => Navigator.pop(dialogContext, false),
             child: Text(l10n.cancel),
           ),
-          FilledButton(
+          TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: AppColors.favorite,
+              textStyle: paperBodyStyle(
+                dialogContext,
+                size: 15,
+                weight: FontWeight.w600,
+                color: AppColors.favorite,
+              ),
+            ),
             onPressed: () => Navigator.pop(dialogContext, true),
             child: Text(l10n.discardChanges),
           ),
@@ -143,9 +170,23 @@ class _ShopInfoScreenState extends State<ShopInfoScreen> {
     });
   }
 
+  Widget _sectionLabel(PaperPalette paper, String text) {
+    return Text(
+      paperSmallCaps(context, text),
+      style: paperBodyStyle(
+        context,
+        size: 11,
+        weight: FontWeight.w600,
+        color: paper.muted,
+        letterSpacing: paperCapsSpacing(context),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final paper = PaperPalette.of(context);
 
     return PopScope(
       canPop: !_hasChanges,
@@ -153,74 +194,101 @@ class _ShopInfoScreenState extends State<ShopInfoScreen> {
         if (!didPop) _confirmDiscard();
       },
       child: Scaffold(
-        appBar: TajerAppBar(title: Text(l10n.shopAndReceipt)),
-        body: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-          children: [
-            Text(
-              l10n.shopInfoSubtitle,
-              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+        backgroundColor: paper.bg,
+        body: SafeArea(
+          bottom: false,
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 20, 4),
+                child: Row(
+                  children: [
+                    const AppBackButton(),
+                    const SizedBox(width: 2),
+                    Text(
+                      l10n.shopAndReceipt,
+                      style: paperDisplayStyle(
+                        context,
+                        size: 24,
+                        weight: FontWeight.w600,
+                        color: paper.ink,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            ShopReceiptPreview(
-              shopName: _nameController.text,
-              address: _addressController.text,
-              phone: _phoneController.text,
-              footer: _footerController.text,
-            ),
-            const SizedBox(height: 20),
-            _FormSection(
-              title: l10n.businessDetails,
-              icon: AppIcons.shop,
-              child: Column(
-                children: [
-                  _ShopTextField(
-                    controller: _nameController,
-                    label: l10n.shopName,
-                    hint: l10n.shopNameHint,
-                    icon: AppIcons.shop,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.organizationName],
-                  ),
-                  const SizedBox(height: 12),
-                  _ShopTextField(
-                    controller: _addressController,
-                    label: l10n.shopAddress,
-                    hint: l10n.shopAddressHint,
-                    icon: AppIcons.location,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.fullStreetAddress],
-                  ),
-                  const SizedBox(height: 12),
-                  _ShopTextField(
-                    controller: _phoneController,
-                    label: l10n.shopPhone,
-                    hint: l10n.shopPhoneHint,
-                    icon: AppIcons.phone,
-                    keyboardType: TextInputType.phone,
-                    textInputAction: TextInputAction.next,
-                    autofillHints: const [AutofillHints.telephoneNumber],
-                  ),
-                ],
+              Expanded(
+                child: ListView(
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+                  children: [
+                    ShopReceiptPreview(
+                      shopName: _nameController.text,
+                      address: _addressController.text,
+                      phone: _phoneController.text,
+                      footer: _footerController.text,
+                    ),
+                    const SizedBox(height: 22),
+                    _sectionLabel(paper, l10n.businessDetails),
+                    const SizedBox(height: 10),
+                    _ShopTextField(
+                      controller: _nameController,
+                      hint: l10n.shopNameHint,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.organizationName],
+                    ),
+                    const SizedBox(height: 12),
+                    _ShopTextField(
+                      controller: _addressController,
+                      hint: l10n.shopAddressHint,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.fullStreetAddress],
+                    ),
+                    const SizedBox(height: 12),
+                    _ShopTextField(
+                      controller: _phoneController,
+                      hint: l10n.shopPhoneHint,
+                      keyboardType: TextInputType.phone,
+                      textInputAction: TextInputAction.next,
+                      autofillHints: const [AutofillHints.telephoneNumber],
+                      mono: true,
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        _sectionLabel(paper, l10n.receiptFooter),
+                        const Spacer(),
+                        Text(
+                          '${_footerController.text.length}/160',
+                          style:
+                              paperBodyStyle(
+                                context,
+                                size: 12,
+                                weight: FontWeight.w400,
+                                color: paper.muted,
+                              ).copyWith(
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    _ShopTextField(
+                      controller: _footerController,
+                      hint: l10n.receiptFooterHint,
+                      minLines: 3,
+                      maxLines: 3,
+                      maxLength: 160,
+                      textInputAction: TextInputAction.done,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            _FormSection(
-              title: l10n.receiptMessage,
-              icon: AppIcons.receiptFooter,
-              child: _ShopTextField(
-                controller: _footerController,
-                label: l10n.receiptFooter,
-                hint: l10n.receiptFooterHint,
-                icon: AppIcons.receiptFooter,
-                maxLines: 3,
-                maxLength: 160,
-                textInputAction: TextInputAction.done,
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
         bottomNavigationBar: _SaveBar(
           enabled: _hasChanges && !_isSaving,
@@ -260,84 +328,74 @@ class _ShopInfoValues {
   }
 }
 
-class _FormSection extends StatelessWidget {
-  final String title;
-  final IconData icon;
-  final Widget child;
-
-  const _FormSection({
-    required this.title,
-    required this.icon,
-    required this.child,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
-              children: [
-                Icon(icon, size: 20, color: theme.colorScheme.primary),
-                const SizedBox(width: 8),
-                Text(
-                  title,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            child,
-          ],
-        ),
-      ),
-    );
-  }
-}
-
 class _ShopTextField extends StatelessWidget {
   final TextEditingController controller;
-  final String label;
   final String hint;
-  final IconData icon;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final Iterable<String>? autofillHints;
   final int maxLines;
+  final int? minLines;
   final int? maxLength;
+  final bool mono;
 
   const _ShopTextField({
     required this.controller,
-    required this.label,
     required this.hint,
-    required this.icon,
     this.keyboardType,
     this.textInputAction,
     this.autofillHints,
     this.maxLines = 1,
+    this.minLines,
     this.maxLength,
+    this.mono = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    final paper = PaperPalette.of(context);
+    final error = Theme.of(context).colorScheme.error;
+    OutlineInputBorder borderOf(Color color) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: BorderSide(color: color),
+    );
+
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
       textInputAction: textInputAction,
       autofillHints: autofillHints,
       maxLines: maxLines,
+      minLines: minLines,
       maxLength: maxLength,
+      style: mono
+          ? TextStyle(fontFamily: 'monospace', fontSize: 15, color: paper.ink)
+          : paperBodyStyle(
+              context,
+              size: 15,
+              weight: FontWeight.w400,
+              color: paper.ink,
+            ),
       decoration: InputDecoration(
-        labelText: label,
         hintText: hint,
-        prefixIcon: Icon(icon),
-        alignLabelWithHint: maxLines > 1,
+        hintStyle: paperBodyStyle(
+          context,
+          size: 14.5,
+          weight: FontWeight.w400,
+          color: paper.muted,
+        ),
+        filled: true,
+        fillColor: paper.card,
+        counterText: '',
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
+        border: borderOf(paper.border),
+        enabledBorder: borderOf(paper.border),
+        focusedBorder: borderOf(paper.ink.withValues(alpha: 0.35)),
+        errorBorder: borderOf(error),
+        focusedErrorBorder: borderOf(error),
       ),
     );
   }
@@ -357,26 +415,46 @@ class _SaveBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
+    final paper = PaperPalette.of(context);
+    final bg = enabled ? paper.ink : paper.ink.withValues(alpha: 0.15);
+    final fg = enabled ? paper.bg : paper.muted;
 
-    return SafeArea(
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.surface,
-          border: Border(
-            top: BorderSide(color: theme.colorScheme.outlineVariant),
+    return Container(
+      color: paper.bg,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 14),
+          child: Material(
+            color: bg,
+            borderRadius: BorderRadius.circular(999),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: enabled ? onSave : null,
+              child: SizedBox(
+                height: 52,
+                child: Center(
+                  child: isSaving
+                      ? SizedBox.square(
+                          dimension: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: paper.bg,
+                          ),
+                        )
+                      : Text(
+                          l10n.saveChanges,
+                          style: paperBodyStyle(
+                            context,
+                            size: 15,
+                            weight: FontWeight.w600,
+                            color: fg,
+                          ),
+                        ),
+                ),
+              ),
+            ),
           ),
-        ),
-        child: FilledButton.icon(
-          onPressed: enabled ? onSave : null,
-          icon: isSaving
-              ? const SizedBox.square(
-                  dimension: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : const Icon(AppIcons.save),
-          label: Text(l10n.saveChanges),
         ),
       ),
     );

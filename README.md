@@ -13,14 +13,21 @@ Built with Flutter. Designed to work fully offline, with multilingual support
 (English, French, Arabic with RTL) and a focus on fast, low-tap interactions
 during selling.
 
+## Support Tajer
+
+Tajer is free and developed in spare time. If it helps your shop, you can
+buy me a coffee:
+
+[![Support me on Ko-fi](https://storage.ko-fi.com/cdn/kofi2.png?v=3)](https://ko-fi.com/yacineboudebouz)
+
 ## Screenshots
 
 <p align="center">
-  <img src="screenshots/1.jpg" width="180" alt="Arabic product catalog" />
-  <img src="screenshots/2.jpg" width="180" alt="Barcode scanning and POS cart" />
-  <img src="screenshots/3.jpg" width="180" alt="Sales statistics and top products" />
-  <img src="screenshots/4.jpg" width="180" alt="PDF receipt sharing" />
-  <img src="screenshots/5.jpg" width="180" alt="Completed sale details" />
+  <img src="screenshots/1.png" width="180" alt="Dashboard with today's revenue and quick actions" />
+  <img src="screenshots/2.png" width="180" alt="POS register scanning a barcode" />
+  <img src="screenshots/3.png" width="180" alt="Product inventory list" />
+  <img src="screenshots/4.png" width="180" alt="Sales history ledger" />
+  <img src="screenshots/5.png" width="180" alt="Revenue statistics with daily chart" />
 </p>
 
 ## Features
@@ -51,9 +58,10 @@ during selling.
 - **Security** — optional PIN lock with a keypad gate on app launch.
 - **Settings** — language, theme (light / dark / system), shop information,
   scanner feedback, and backup management.
-- **Polish** — Material 3 design, Iconsax icon set, consistent page
-  transitions, animated counters, staggered list entrances, and a branded
-  splash screen. All animations respect the platform "reduce motion" setting.
+- **Polish** — warm editorial design system, Iconsax icon set, purposeful
+  page transitions (drill-down, workspace, receipt print), animated
+  counters, and a branded splash screen. All animations respect the
+  platform "reduce motion" setting.
 
 ## Roadmap / TODO
 
@@ -72,8 +80,8 @@ during selling.
 - **Files:** `file_picker`, `path_provider`
 - **Localization:** `flutter_localizations` + `intl`, ARB files
 - **Icons:** `iconsax_flutter` (centralized in `lib/core/theme/app_icons.dart`)
-- **Fonts:** Cairo for Arabic and Proza Libre for English/French, used across
-  the app and PDF receipts
+- **Fonts:** Cairo for Arabic, Playfair Display and Inter for
+  English/French, used across the app and PDF receipts
 
 ## Tagged Android releases
 

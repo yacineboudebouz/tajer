@@ -2,12 +2,31 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/utils/animation_utils.dart';
 import '../../data/models/cart_item.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/settings_provider.dart';
+
+bool _isAr(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'ar';
+
+String _bodyFont(BuildContext context) => _isAr(context) ? 'Cairo' : 'Inter';
+
+TextStyle _rowStyle(
+  BuildContext context, {
+  required double size,
+  required FontWeight weight,
+  required Color color,
+}) => TextStyle(
+  fontFamily: _bodyFont(context),
+  fontSize: size,
+  fontWeight: weight,
+  color: color,
+  fontFeatures: const [FontFeature.tabularFigures()],
+);
 
 class OtherAmountCartTile extends StatefulWidget {
   final List<CartItem> entries;
@@ -23,8 +42,12 @@ class _OtherAmountCartTileState extends State<OtherAmountCartTile> {
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = dark ? AppColors.inkDark : AppColors.ink;
+    final muted = dark ? AppColors.warmMutedDark : AppColors.warmMuted;
+    final chipBg = dark ? AppColors.navPillDark : AppColors.navPill;
+    final chipFg = dark ? AppColors.inkDark : AppColors.ink;
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     final formatCurrency = context.read<SettingsProvider>().formatCurrency;
     final total = widget.entries.fold<double>(
       0,
@@ -35,91 +58,80 @@ class _OtherAmountCartTileState extends State<OtherAmountCartTile> {
         .join(' + ');
     final duration = context.reduceMotion ? Duration.zero : AppDurations.fast;
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.secondaryContainer.withValues(alpha: 0.55),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: theme.colorScheme.secondary.withValues(alpha: 0.25),
-        ),
-      ),
-      child: Column(
-        children: [
-          InkWell(
-            onTap: () => setState(() => _expanded = !_expanded),
-            borderRadius: BorderRadius.circular(14),
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Row(
-                children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: theme.colorScheme.secondary,
-                      borderRadius: BorderRadius.circular(11),
-                    ),
-                    child: Icon(
-                      AppIcons.otherAmount,
-                      size: 20,
-                      color: theme.colorScheme.onSecondary,
-                    ),
+    return Column(
+      children: [
+        InkWell(
+          onTap: () => setState(() => _expanded = !_expanded),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 13),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: chipBg,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                l10n.other,
-                                style: theme.textTheme.bodyLarge?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                            Text(
-                              formatCurrency(total),
-                              style: theme.textTheme.titleMedium?.copyWith(
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
+                  child: Icon(AppIcons.calculator, size: 19, color: chipFg),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.other,
+                        style: _rowStyle(
+                          context,
+                          size: 15,
+                          weight: FontWeight.w600,
+                          color: ink,
                         ),
-                        const SizedBox(height: 2),
-                        Text(
-                          '${l10n.otherAmountsCount(widget.entries.length)}  ·  $equation',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSecondaryContainer,
-                          ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${l10n.otherAmountsCount(widget.entries.length)}  ·  $equation',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: _rowStyle(
+                          context,
+                          size: 12.5,
+                          weight: FontWeight.w400,
+                          color: muted,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  const SizedBox(width: 4),
-                  AnimatedRotation(
-                    turns: _expanded ? 0.5 : 0,
-                    duration: duration,
-                    child: const Icon(AppIcons.expand, size: 20),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  formatCurrency(total),
+                  style: _rowStyle(
+                    context,
+                    size: 15,
+                    weight: FontWeight.w600,
+                    color: ink,
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(width: 4),
+                AnimatedRotation(
+                  turns: _expanded ? 0.5 : 0,
+                  duration: duration,
+                  child: Icon(AppIcons.expand, size: 18, color: muted),
+                ),
+              ],
             ),
           ),
-          AnimatedSize(
-            duration: duration,
-            curve: AppCurves.easeOut,
-            child: _expanded
-                ? _AmountChips(entries: widget.entries)
-                : const SizedBox.shrink(),
-          ),
-        ],
-      ),
+        ),
+        AnimatedSize(
+          duration: duration,
+          curve: AppCurves.easeOut,
+          child: _expanded
+              ? _AmountChips(entries: widget.entries)
+              : const SizedBox.shrink(),
+        ),
+      ],
     );
   }
 
@@ -140,17 +152,19 @@ class _AmountChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final border = dark ? AppColors.paperBorderDark : AppColors.paperBorder;
     final l10n = AppLocalizations.of(context)!;
     final provider = context.read<CartProvider>();
     final formatCurrency = context.read<SettingsProvider>().formatCurrency;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+      padding: const EdgeInsets.only(bottom: 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Divider(height: 1),
-          const SizedBox(height: 10),
+          Divider(height: 1, thickness: 1, color: border),
+          const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 8,

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../core/utils/animation_utils.dart';
 import '../../data/models/cart_item.dart';
@@ -33,6 +34,24 @@ class CartAnimatedTile extends StatelessWidget {
   }
 }
 
+bool _isAr(BuildContext context) =>
+    Localizations.localeOf(context).languageCode == 'ar';
+
+String _bodyFont(BuildContext context) => _isAr(context) ? 'Cairo' : 'Inter';
+
+TextStyle _rowStyle(
+  BuildContext context, {
+  required double size,
+  required FontWeight weight,
+  required Color color,
+}) => TextStyle(
+  fontFamily: _bodyFont(context),
+  fontSize: size,
+  fontWeight: weight,
+  color: color,
+  fontFeatures: const [FontFeature.tabularFigures()],
+);
+
 class CartItemTile extends StatelessWidget {
   final CartItem item;
 
@@ -40,23 +59,17 @@ class CartItemTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final ink = dark ? AppColors.inkDark : AppColors.ink;
+    final muted = dark ? AppColors.warmMutedDark : AppColors.warmMuted;
     final l10n = AppLocalizations.of(context)!;
     final cartProvider = context.read<CartProvider>();
     final formatCurrency = context.read<SettingsProvider>().formatCurrency;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 13),
       child: Row(
         children: [
-          if (item.isManualPrice) ...[
-            Icon(
-              AppIcons.manualPrice,
-              size: 18,
-              color: theme.colorScheme.secondary,
-            ),
-            const SizedBox(width: 8),
-          ],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -65,31 +78,39 @@ class CartItemTile extends StatelessWidget {
                   item.productName,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+                  style: _rowStyle(
+                    context,
+                    size: 16,
+                    weight: FontWeight.w600,
+                    color: ink,
                   ),
                 ),
+                const SizedBox(height: 3),
                 Text(
                   l10n.unitPriceLine(
                     item.quantity,
                     formatCurrency(item.unitPrice),
                   ),
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 12,
+                    color: muted,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 12),
           Text(
             formatCurrency(item.subtotal),
-            style: theme.textTheme.bodyMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              fontFeatures: const [FontFeature.tabularFigures()],
+            style: _rowStyle(
+              context,
+              size: 16,
+              weight: FontWeight.w600,
+              color: ink,
             ),
           ),
-          const SizedBox(width: 4),
+          const SizedBox(width: 12),
           _QuantityStepper(
             quantity: item.quantity,
             onDecrease: () {
@@ -121,25 +142,34 @@ class _QuantityStepper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final track = dark ? AppColors.stepperTrackDark : AppColors.stepperTrack;
+    final buttonBg = dark ? AppColors.paperCardDark : Colors.white;
+    final buttonBorder = dark
+        ? AppColors.paperBorderDark
+        : AppColors.paperBorder;
+    final ink = dark ? AppColors.inkDark : AppColors.ink;
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
 
     return Container(
-      height: 40,
+      padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(20),
+        color: track,
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           _StepperButton(
+            ink: ink,
+            background: buttonBg,
+            border: buttonBorder,
             icon: AppIcons.minus,
             tooltip: quantity > 1 ? l10n.decreaseQuantity : l10n.removeItem,
             onPressed: onDecrease,
           ),
           SizedBox(
-            width: 24,
+            width: 28,
             child: AnimatedSwitcher(
               duration: context.reduceMotion
                   ? Duration.zero
@@ -149,15 +179,20 @@ class _QuantityStepper extends StatelessWidget {
               child: Text(
                 '$quantity',
                 key: ValueKey(quantity),
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: const [FontFeature.tabularFigures()],
+                style: _rowStyle(
+                  context,
+                  size: 15,
+                  weight: FontWeight.w600,
+                  color: ink,
                 ),
                 textAlign: TextAlign.center,
               ),
             ),
           ),
           _StepperButton(
+            ink: ink,
+            background: buttonBg,
+            border: buttonBorder,
             icon: AppIcons.add,
             tooltip: l10n.increaseQuantity,
             onPressed: onIncrease,
@@ -169,11 +204,17 @@ class _QuantityStepper extends StatelessWidget {
 }
 
 class _StepperButton extends StatelessWidget {
+  final Color ink;
+  final Color background;
+  final Color border;
   final IconData icon;
   final String tooltip;
   final VoidCallback onPressed;
 
   const _StepperButton({
+    required this.ink,
+    required this.background,
+    required this.border,
     required this.icon,
     required this.tooltip,
     required this.onPressed,
@@ -181,19 +222,19 @@ class _StepperButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     return IconButton(
       onPressed: onPressed,
       tooltip: tooltip,
       icon: Icon(icon),
-      iconSize: 18,
-      color: colors.primary,
+      iconSize: 16,
+      color: ink,
       padding: EdgeInsets.zero,
-      constraints: const BoxConstraints.tightFor(width: 44, height: 40),
       style: IconButton.styleFrom(
+        backgroundColor: background,
+        foregroundColor: ink,
+        side: BorderSide(color: border),
         shape: const CircleBorder(),
-        hoverColor: colors.primary.withValues(alpha: 0.08),
-        highlightColor: colors.primary.withValues(alpha: 0.12),
+        fixedSize: const Size(34, 34),
       ),
     );
   }

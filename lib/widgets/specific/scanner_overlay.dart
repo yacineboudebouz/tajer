@@ -6,9 +6,17 @@ import '../../core/utils/animation_utils.dart';
 /// motion is requested.
 class ScannerOverlay extends StatefulWidget {
   final double size;
+  final double? height;
   final Color color;
 
-  const ScannerOverlay({super.key, this.size = 220, required this.color});
+  const ScannerOverlay({
+    super.key,
+    this.size = 220,
+    this.height,
+    required this.color,
+  });
+
+  double get effectiveHeight => height ?? size;
 
   @override
   State<ScannerOverlay> createState() => _ScannerOverlayState();
@@ -38,11 +46,12 @@ class _ScannerOverlayState extends State<ScannerOverlay>
 
   @override
   Widget build(BuildContext context) {
-    final lineY = widget.size * 0.5;
+    final frameHeight = widget.effectiveHeight;
+    final lineY = frameHeight * 0.5;
 
     return SizedBox(
       width: widget.size,
-      height: widget.size,
+      height: frameHeight,
       child: Stack(
         children: [
           // Frame corners
@@ -59,7 +68,7 @@ class _ScannerOverlayState extends State<ScannerOverlay>
             AnimatedBuilder(
               animation: _controller,
               builder: (context, _) {
-                final y = 12 + (widget.size - 24) * _controller.value;
+                final y = 12 + (frameHeight - 24) * _controller.value;
                 return Positioned(
                   left: 12,
                   right: 12,
@@ -80,10 +89,50 @@ class _ScannerOverlayState extends State<ScannerOverlay>
     final r = Radius.circular(6);
 
     return [
-      Positioned(top: 0, left: 0, child: _Corner(len: len, thick: thick, color: c, corner: _CornerKind.topLeft, radius: r)),
-      Positioned(top: 0, right: 0, child: _Corner(len: len, thick: thick, color: c, corner: _CornerKind.topRight, radius: r)),
-      Positioned(bottom: 0, left: 0, child: _Corner(len: len, thick: thick, color: c, corner: _CornerKind.bottomLeft, radius: r)),
-      Positioned(bottom: 0, right: 0, child: _Corner(len: len, thick: thick, color: c, corner: _CornerKind.bottomRight, radius: r)),
+      Positioned(
+        top: 0,
+        left: 0,
+        child: _Corner(
+          len: len,
+          thick: thick,
+          color: c,
+          corner: _CornerKind.topLeft,
+          radius: r,
+        ),
+      ),
+      Positioned(
+        top: 0,
+        right: 0,
+        child: _Corner(
+          len: len,
+          thick: thick,
+          color: c,
+          corner: _CornerKind.topRight,
+          radius: r,
+        ),
+      ),
+      Positioned(
+        bottom: 0,
+        left: 0,
+        child: _Corner(
+          len: len,
+          thick: thick,
+          color: c,
+          corner: _CornerKind.bottomLeft,
+          radius: r,
+        ),
+      ),
+      Positioned(
+        bottom: 0,
+        right: 0,
+        child: _Corner(
+          len: len,
+          thick: thick,
+          color: c,
+          corner: _CornerKind.bottomRight,
+          radius: r,
+        ),
+      ),
     ];
   }
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/animation_utils.dart';
 
 /// A single shimmering rounded box. Used to compose loading placeholders.
@@ -16,8 +17,11 @@ class ShimmerBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final base = Theme.of(context).colorScheme.surfaceContainerHighest;
-    final highlight = Theme.of(context).colorScheme.surface;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final base = dark ? AppColors.shimmerBaseDark : AppColors.shimmerBase;
+    final highlight = dark
+        ? AppColors.shimmerHighlightDark
+        : AppColors.shimmerHighlight;
 
     return _ShimmerSweep(
       baseColor: base,
@@ -82,11 +86,7 @@ class _ShimmerSweepState extends State<_ShimmerSweep>
     final gradient = LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [
-        widget.baseColor,
-        widget.highlightColor,
-        widget.baseColor,
-      ],
+      colors: [widget.baseColor, widget.highlightColor, widget.baseColor],
       stops: const [0.0, 0.5, 1.0],
     );
 
@@ -110,7 +110,8 @@ class _ShimmerSweepState extends State<_ShimmerSweep>
   }
 }
 
-/// A list of shimmering card placeholders, sized to mimic a product/sale list.
+/// A list of shimmering row placeholders matching the redesigned flat
+/// product/sale rows: name + subline bars, price bar, trailing circle.
 class ShimmerCardList extends StatelessWidget {
   final int itemCount;
 
@@ -118,35 +119,41 @@ class ShimmerCardList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final border = Theme.of(context).brightness == Brightness.dark
+        ? AppColors.paperBorderDark
+        : AppColors.paperBorder;
+
     return ListView.builder(
-      padding: const EdgeInsets.all(8),
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       physics: const NeverScrollableScrollPhysics(),
       itemCount: itemCount,
       itemBuilder: (context, index) {
-        return Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
+        return Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 13),
               child: Row(
                 children: [
-                  const ShimmerBox(height: 40, width: 40, radius: 20),
-                  const SizedBox(width: 16),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: const [
-                        ShimmerBox(height: 14, width: 160),
-                        SizedBox(height: 8),
-                        ShimmerBox(height: 12, width: 90),
+                        ShimmerBox(height: 14, width: 150),
+                        SizedBox(height: 9),
+                        ShimmerBox(height: 11, width: 100),
                       ],
                     ),
                   ),
-                  const ShimmerBox(height: 16, width: 56),
+                  const SizedBox(width: 12),
+                  const ShimmerBox(height: 15, width: 52),
+                  const SizedBox(width: 14),
+                  const ShimmerBox(height: 34, width: 34, radius: 17),
                 ],
               ),
             ),
-          ),
+            if (index < itemCount - 1)
+              Divider(height: 1, thickness: 1, color: border),
+          ],
         );
       },
     );

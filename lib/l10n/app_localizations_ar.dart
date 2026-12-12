@@ -768,4 +768,235 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get scanFailed => 'تعذّرت إضافة العنصر. حاول مرة أخرى.';
+
+  @override
+  String get shiftOpen => 'الوردية مفتوحة';
+
+  @override
+  String salesCompletedCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عملية بيع مكتملة',
+      many: '$count عملية بيع مكتملة',
+      few: '$count عمليات بيع مكتملة',
+      two: '$count عمليتا بيع مكتملتان',
+      one: 'عملية بيع واحدة مكتملة',
+      zero: 'لا مبيعات مكتملة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String avgBasket(String amount) {
+    return 'متوسط السلة $amount';
+  }
+
+  @override
+  String get openRegister => 'فتح الصندوق';
+
+  @override
+  String vsYesterday(String delta) {
+    return '$delta% مقارنة بالأمس';
+  }
+
+  @override
+  String activeDaysCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count يوم نشط',
+      many: '$count يوما نشطا',
+      few: '$count أيام نشطة',
+      two: 'يومان نشطان',
+      one: 'يوم نشط واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get counterTools => 'أدوات البيع';
+
+  @override
+  String get posRegisterTitle => 'نقطة البيع';
+
+  @override
+  String get posRegisterSubtitle => 'مسح وتسجيل';
+
+  @override
+  String get addProductSubtitle => 'منتج جديد ومخزون';
+
+  @override
+  String categoriesAislesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ممر نشط',
+      many: '$count ممرا نشطا',
+      few: '$count ممرات نشطة',
+      two: 'ممران نشطان',
+      one: 'ممر نشط واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupSavedAt(String time) {
+    return 'تم الحفظ $time';
+  }
+
+  @override
+  String get backupNever => 'لا توجد نسخة احتياطية بعد';
+
+  @override
+  String get recentSales => 'آخر المبيعات';
+
+  @override
+  String get viewAll => 'عرض الكل';
+
+  @override
+  String get posReadyToScan => 'جاهز للمسح';
+
+  @override
+  String get addScan => 'إضافة المسح';
+
+  @override
+  String get inventory => 'المخزون';
+
+  @override
+  String get allShort => 'الكل';
+
+  @override
+  String get searchNameOrBarcode => 'ابحث بالاسم أو الرمز الشريطي...';
+
+  @override
+  String inStockCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count في المخزون',
+      one: 'واحد في المخزون',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get initialStock => 'المخزون الابتدائي';
+
+  @override
+  String get notesOptional => 'ملاحظات (اختياري)';
+
+  @override
+  String get notesHint => 'المورّد، الممر، أو حجم العبوة...';
+
+  @override
+  String get saveProduct => 'حفظ المنتج';
+
+  @override
+  String get ledger => 'السجل';
+
+  @override
+  String get searchSaleOrItem => 'ابحث برقم العملية أو المنتج...';
+
+  @override
+  String get saleStatusCompleted => 'مكتملة';
+
+  @override
+  String get saleStatusRefunded => 'مُستردة';
+
+  @override
+  String get saleStatusCancelled => 'ملغاة';
+
+  @override
+  String salesTodayCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count عملية بيع اليوم',
+      many: '$count عملية بيع اليوم',
+      few: '$count عمليات بيع اليوم',
+      two: '$count عمليتا بيع اليوم',
+      one: 'عملية بيع واحدة اليوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vsSevenDayAvg(String delta) {
+    return '$delta% مقارنة بمتوسط 7 أيام';
+  }
+
+  @override
+  String get weeklyRevenue => 'الإيرادات الأسبوعية';
+
+  @override
+  String get monthlyRevenue => 'الإيرادات الشهرية';
+
+  @override
+  String peakDay(String day) {
+    return 'أفضل يوم: $day';
+  }
+
+  @override
+  String aislesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ممر',
+      few: '$count ممرات',
+      two: '$count ممران',
+      one: 'ممر واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منتج',
+      few: '$count منتجات',
+      two: '$count منتجان',
+      one: 'منتج واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newCategory => 'فئة جديدة';
+
+  @override
+  String get preferences => 'التفضيلات';
+
+  @override
+  String get securityAndBackup => 'الأمان والنسخ الاحتياطي';
+
+  @override
+  String get pinLockSubtitle => 'طلب الرقم السري من 4 أرقام عند التشغيل';
+
+  @override
+  String lastSavedTodayAt(String time) {
+    return 'تم الحفظ اليوم في $time';
+  }
+
+  @override
+  String lastSavedOnAt(String date) {
+    return 'تم الحفظ $date';
+  }
+
+  @override
+  String get totalAmountDue => 'المبلغ المستحق';
+
+  @override
+  String get cashReceived => 'المبلغ المستلم';
+
+  @override
+  String get changeToReturn => 'الباقي للإعادة';
+
+  @override
+  String get paymentSuccessful => 'تم الدفع بنجاح';
+
+  @override
+  String get newSale => 'عملية بيع جديدة';
 }

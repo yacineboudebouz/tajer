@@ -1,13 +1,19 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart' show DateFormat, NumberFormat;
+import 'package:intl/intl.dart' show DateFormat;
 
 import '../../core/theme/app_icons.dart';
 import '../../core/utils/animation_utils.dart';
 import '../../core/utils/digits.dart';
 import '../../data/models/sales_summary.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/common/paper_header.dart';
+
+const _barColorLight = Color(0xFFECE7DB);
+const _barColorDark = Color(0xFF2C2823);
+const _highlightLight = Color(0xFF3E5C48);
+const _highlightDark = Color(0xFF8FB996);
 
 class DailyRevenueChart extends StatefulWidget {
   final List<DailySalesPoint> points;
@@ -42,14 +48,11 @@ class _DailyRevenueChartState extends State<DailyRevenueChart> {
 
   void _selectBar(TapDownDetails details, double width, bool isRtl) {
     if (widget.points.isEmpty) return;
-    const axisSpace = 58.0;
-    const edgeSpace = 12.0;
-    final plotLeft = isRtl ? edgeSpace : axisSpace;
-    final plotRight = width - (isRtl ? axisSpace : edgeSpace);
-    final slot = (plotRight - plotLeft) / widget.points.length;
+    final slot = width / widget.points.length;
+    final dx = details.localPosition.dx;
     final rawIndex = isRtl
-        ? ((plotRight - details.localPosition.dx) / slot).floor()
-        : ((details.localPosition.dx - plotLeft) / slot).floor();
+        ? ((width - dx) / slot).floor()
+        : (dx / slot).floor();
     final index = rawIndex.clamp(0, widget.points.length - 1);
     if (index != _selectedIndex) setState(() => _selectedIndex = index);
   }
@@ -57,7 +60,8 @@ class _DailyRevenueChartState extends State<DailyRevenueChart> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
+    final paper = PaperPalette.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final locale = Localizations.localeOf(context).toLanguageTag();
     final isRtl = Directionality.of(context) == TextDirection.rtl;
     final selected = widget.points.isEmpty
@@ -67,46 +71,71 @@ class _DailyRevenueChartState extends State<DailyRevenueChart> {
       0,
       (value, point) => math.max(value, point.revenue),
     );
-    final compact = NumberFormat.compact(locale: locale);
+    final weekTotal = widget.points.fold<double>(
+      0,
+      (sum, point) => sum + point.revenue,
+    );
+    final peak = widget.points.isEmpty
+        ? null
+        : widget.points.reduce(
+            (best, point) => point.revenue > best.revenue ? point : best,
+          );
     final duration = context.reduceMotion ? Duration.zero : AppDurations.slow;
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        border: Border.all(color: theme.colorScheme.outlineVariant),
-        borderRadius: BorderRadius.circular(12),
+        color: paper.card,
+        border: Border.all(color: paper.border),
+        borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Text(
-                  l10n.dailyRevenue,
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.dailyRevenue,
+                      style: paperDisplayStyle(
+                        context,
+                        size: 21,
+                        weight: FontWeight.w600,
+                        color: paper.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.lastSevenDays,
+                      style: paperBodyStyle(
+                        context,
+                        size: 13,
+                        weight: FontWeight.w400,
+                        color: paper.muted,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Text(
-                l10n.lastSevenDays,
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
+                widget.formatCurrency(weekTotal),
+                style: paperBodyStyle(
+                  context,
+                  size: 13,
+                  weight: FontWeight.w500,
+                  color: paper.muted,
+                ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
               ),
             ],
-          ),
-          const SizedBox(height: 20),
-          _SelectedDaySummary(
-            point: selected,
-            formatCurrency: widget.formatCurrency,
           ),
           const SizedBox(height: 18),
           if (maximum <= 0)
             SizedBox(
-              height: 210,
+              height: 150,
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -114,16 +143,17 @@ class _DailyRevenueChartState extends State<DailyRevenueChart> {
                     Icon(
                       AppIcons.statistics,
                       size: 32,
-                      color: theme.colorScheme.onSurfaceVariant.withValues(
-                        alpha: 0.5,
-                      ),
+                      color: paper.muted.withValues(alpha: 0.5),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       l10n.noSalesData,
                       textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
+                      style: paperBodyStyle(
+                        context,
+                        size: 14,
+                        weight: FontWeight.w400,
+                        color: paper.muted,
                       ),
                     ),
                   ],
@@ -136,7 +166,7 @@ class _DailyRevenueChartState extends State<DailyRevenueChart> {
               value:
                   '${DateFormat.yMMMd(locale).format(selected.date)}, ${widget.formatCurrency(selected.revenue)}, ${l10n.saleCountLabel(selected.salesCount)}',
               child: SizedBox(
-                height: 210,
+                height: 150,
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     return GestureDetector(
@@ -154,20 +184,10 @@ class _DailyRevenueChartState extends State<DailyRevenueChart> {
                               selectedIndex: _selectedIndex,
                               maximum: maximum,
                               progress: progress,
-                              primary: theme.colorScheme.primary,
-                              gridColor: theme.colorScheme.outlineVariant,
-                              labelColor: theme.colorScheme.onSurfaceVariant,
-                              maxLabel: Digits.toLatin(compact.format(maximum)),
-                              middleLabel: Digits.toLatin(
-                                compact.format(maximum / 2),
-                              ),
-                              labelStyle:
-                                  (theme.textTheme.labelSmall ??
-                                          const TextStyle())
-                                      .copyWith(
-                                        color:
-                                            theme.colorScheme.onSurfaceVariant,
-                                      ),
+                              barColor: dark ? _barColorDark : _barColorLight,
+                              highlightColor: dark
+                                  ? _highlightDark
+                                  : _highlightLight,
                               isRtl: isRtl,
                             ),
                           );
@@ -179,86 +199,57 @@ class _DailyRevenueChartState extends State<DailyRevenueChart> {
               ),
             ),
             const SizedBox(height: 10),
-            Padding(
-              padding: const EdgeInsetsDirectional.only(start: 58, end: 12),
-              child: Row(
-                children: [
-                  for (var index = 0; index < widget.points.length; index++)
-                    Expanded(
+            Row(
+              children: [
+                for (final point in widget.points)
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
                       child: Text(
-                        // With seven of these on a phone the labels collide, so
-                        // only alternate ones are drawn.
-                        index.isEven
-                            ? Digits.toLatin(
-                                DateFormat.E(
-                                  locale,
-                                ).format(widget.points[index].date),
-                              )
-                            : '',
+                        Digits.toLatin(DateFormat.E(locale).format(point.date)),
                         textAlign: TextAlign.center,
                         maxLines: 1,
-                        overflow: TextOverflow.clip,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                        style: paperBodyStyle(
+                          context,
+                          size: 11.5,
+                          weight: FontWeight.w400,
+                          color: paper.muted,
                         ),
                       ),
                     ),
-                ],
-              ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Text(
+                  l10n.peakDay(DateFormat.EEEE(locale).format(peak!.date)),
+                  style: paperBodyStyle(
+                    context,
+                    size: 13.5,
+                    weight: FontWeight.w500,
+                    color: paper.ink,
+                  ),
+                ),
+                const Spacer(),
+                Text(
+                  widget.formatCurrency(peak.revenue),
+                  style:
+                      paperBodyStyle(
+                        context,
+                        size: 13.5,
+                        weight: FontWeight.w600,
+                        color: paper.ink,
+                      ).copyWith(
+                        fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                ),
+              ],
             ),
           ],
         ],
       ),
-    );
-  }
-}
-
-class _SelectedDaySummary extends StatelessWidget {
-  final DailySalesPoint point;
-  final String Function(double) formatCurrency;
-
-  const _SelectedDaySummary({
-    required this.point,
-    required this.formatCurrency,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final locale = Localizations.localeOf(context).toLanguageTag();
-
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.end,
-      spacing: 16,
-      runSpacing: 6,
-      children: [
-        Text(
-          Digits.toLatin(DateFormat.yMMMMd(locale).format(point.date)),
-          style: theme.textTheme.bodyMedium?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Text(
-              formatCurrency(point.revenue),
-              style: theme.textTheme.titleLarge?.copyWith(
-                fontWeight: FontWeight.w900,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-            Text(
-              l10n.saleCountLabel(point.salesCount),
-              style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-      ],
     );
   }
 }
@@ -268,12 +259,8 @@ class _RevenueBarsPainter extends CustomPainter {
   final int selectedIndex;
   final double maximum;
   final double progress;
-  final Color primary;
-  final Color gridColor;
-  final Color labelColor;
-  final String maxLabel;
-  final String middleLabel;
-  final TextStyle labelStyle;
+  final Color barColor;
+  final Color highlightColor;
   final bool isRtl;
 
   const _RevenueBarsPainter({
@@ -281,74 +268,42 @@ class _RevenueBarsPainter extends CustomPainter {
     required this.selectedIndex,
     required this.maximum,
     required this.progress,
-    required this.primary,
-    required this.gridColor,
-    required this.labelColor,
-    required this.maxLabel,
-    required this.middleLabel,
-    required this.labelStyle,
+    required this.barColor,
+    required this.highlightColor,
     required this.isRtl,
   });
 
   @override
   void paint(Canvas canvas, Size size) {
     if (points.isEmpty) return;
-    const axisSpace = 58.0;
-    const edgeSpace = 12.0;
-    const top = 8.0;
-    const bottom = 4.0;
-    final plotLeft = isRtl ? edgeSpace : axisSpace;
-    final plotRight = size.width - (isRtl ? axisSpace : edgeSpace);
+    const top = 6.0;
+    const bottom = 2.0;
     final plotHeight = size.height - top - bottom;
-    final plotWidth = plotRight - plotLeft;
-    final slot = plotWidth / points.length;
+    final slot = size.width / points.length;
 
-    _drawGrid(canvas, plotLeft, plotRight, top, plotHeight);
     for (var index = 0; index < points.length; index++) {
       final fraction = maximum <= 0 ? 0.0 : points[index].revenue / maximum;
-      final height = plotHeight * fraction * progress;
-      if (height <= 0) continue;
+      final barHeight = plotHeight * fraction * progress;
+      if (barHeight <= 0) continue;
       final visualIndex = isRtl ? points.length - 1 - index : index;
-      final center = plotLeft + slot * (visualIndex + 0.5);
-      final width = math.min(30.0, slot * 0.56);
+      final center = slot * (visualIndex + 0.5);
+      final width = math.min(34.0, slot * 0.62);
       final rect = Rect.fromLTWH(
         center - width / 2,
-        top + plotHeight - height,
+        top + plotHeight - barHeight,
         width,
-        height,
+        barHeight,
       );
       final paint = Paint()
-        ..color = index == selectedIndex
-            ? primary
-            : primary.withValues(alpha: 0.26);
+        ..color = index == selectedIndex ? highlightColor : barColor;
       canvas.drawRRect(
-        RRect.fromRectAndRadius(rect, const Radius.circular(4)),
+        RRect.fromRectAndCorners(
+          rect,
+          topLeft: const Radius.circular(10),
+          topRight: const Radius.circular(10),
+        ),
         paint,
       );
-    }
-  }
-
-  void _drawGrid(
-    Canvas canvas,
-    double plotLeft,
-    double plotRight,
-    double top,
-    double plotHeight,
-  ) {
-    final paint = Paint()
-      ..color = gridColor
-      ..strokeWidth = 1;
-    final labels = [maxLabel, middleLabel, '0'];
-    for (var index = 0; index < 3; index++) {
-      final y = top + plotHeight * index / 2;
-      canvas.drawLine(Offset(plotLeft, y), Offset(plotRight, y), paint);
-      final painter = TextPainter(
-        text: TextSpan(text: labels[index], style: labelStyle),
-        textDirection: isRtl ? TextDirection.rtl : TextDirection.ltr,
-        maxLines: 1,
-      )..layout(maxWidth: 52);
-      final x = isRtl ? plotRight + 6 : plotLeft - painter.width - 6;
-      painter.paint(canvas, Offset(x, y - painter.height / 2));
     }
   }
 
@@ -358,10 +313,8 @@ class _RevenueBarsPainter extends CustomPainter {
         oldDelegate.selectedIndex != selectedIndex ||
         oldDelegate.maximum != maximum ||
         oldDelegate.progress != progress ||
-        oldDelegate.primary != primary ||
-        oldDelegate.gridColor != gridColor ||
-        oldDelegate.labelColor != labelColor ||
-        oldDelegate.labelStyle != labelStyle ||
+        oldDelegate.barColor != barColor ||
+        oldDelegate.highlightColor != highlightColor ||
         oldDelegate.isRtl != isRtl;
   }
 }

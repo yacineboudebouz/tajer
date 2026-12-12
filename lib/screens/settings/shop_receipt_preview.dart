@@ -1,8 +1,29 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../l10n/app_localizations.dart';
+import '../../widgets/common/paper_header.dart';
 
+/// Groups a phone number for display: 0555 12 34 56.
+String formatPhoneGrouped(String raw) {
+  final digits = raw.replaceAll(RegExp(r'[^0-9]'), '');
+  if (digits.isEmpty) return raw.trim();
+
+  final groups = <String>[];
+  var index = 0;
+  for (final size in [4, 2, 2, 2]) {
+    if (index >= digits.length) break;
+    final end = index + size > digits.length ? digits.length : index + size;
+    groups.add(digits.substring(index, end));
+    index = end;
+  }
+  if (index < digits.length) groups.add(digits.substring(index));
+  return groups.join(' ');
+}
+
+/// Live receipt preview: how the shop's identity and footer print on a
+/// receipt, updating as the fields above change.
 class ShopReceiptPreview extends StatelessWidget {
   final String shopName;
   final String address;
@@ -20,82 +41,95 @@ class ShopReceiptPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final paperColor = theme.brightness == Brightness.dark
-        ? theme.colorScheme.surfaceContainerHighest
-        : Colors.white;
+    final paper = PaperPalette.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+
+    final name = shopName.trim().isEmpty ? l10n.appTitle : shopName.trim();
+    final contactParts = <String>[
+      if (address.trim().isNotEmpty) address.trim(),
+      if (phone.trim().isNotEmpty) formatPhoneGrouped(phone),
+    ];
+    final footerText = footer.trim().isEmpty
+        ? l10n.receiptMessage
+        : footer.trim();
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          l10n.receiptPreview,
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: theme.colorScheme.primary,
-            fontWeight: FontWeight.w700,
+          paperSmallCaps(context, l10n.receiptPreview),
+          style: paperBodyStyle(
+            context,
+            size: 11,
+            weight: FontWeight.w600,
+            color: paper.muted,
+            letterSpacing: paperCapsSpacing(context),
           ),
         ),
-        const SizedBox(height: 8),
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 360),
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: paperColor,
-                borderRadius: BorderRadius.circular(4),
-                border: Border.all(color: theme.colorScheme.outlineVariant),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
-                    blurRadius: 12,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
+        const SizedBox(height: 10),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
+          decoration: BoxDecoration(
+            color: paper.card,
+            border: Border.all(color: paper.border),
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Column(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: dark ? AppColors.navPillDark : AppColors.navPill,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  AppIcons.shop,
+                  size: 20,
+                  color: dark ? AppColors.inkDark : AppColors.ink,
+                ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Icon(AppIcons.shop, color: theme.colorScheme.primary),
-                  const SizedBox(height: 8),
-                  Text(
-                    shopName.trim().isEmpty ? l10n.appTitle : shopName.trim(),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.4,
-                    ),
-                  ),
-                  if (address.trim().isNotEmpty)
-                    Text(
-                      address.trim(),
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  if (phone.trim().isNotEmpty)
-                    Text(
-                      phone.trim(),
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  const SizedBox(height: 12),
-                  const _ReceiptRule(),
-                  const SizedBox(height: 12),
-                  Text(
-                    footer.trim().isEmpty ? l10n.receiptMessage : footer.trim(),
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: footer.trim().isEmpty
-                          ? theme.colorScheme.onSurfaceVariant
-                          : theme.colorScheme.onSurface,
-                      fontStyle: footer.trim().isEmpty
-                          ? FontStyle.italic
-                          : FontStyle.normal,
-                    ),
-                  ),
-                ],
+              const SizedBox(height: 12),
+              Text(
+                name,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: paperDisplayStyle(
+                  context,
+                  size: 24,
+                  weight: FontWeight.w600,
+                  color: paper.ink,
+                ),
               ),
-            ),
+              if (contactParts.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  contactParts.join(' · '),
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: 'monospace',
+                    fontSize: 12.5,
+                    color: paper.muted,
+                  ),
+                ),
+              ],
+              const SizedBox(height: 14),
+              _ReceiptRule(color: paper.border),
+              const SizedBox(height: 12),
+              Text(
+                footerText,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: paperDisplayFont(context),
+                  fontStyle: FontStyle.italic,
+                  fontSize: 14.5,
+                  color: paper.muted,
+                ),
+              ),
+            ],
           ),
         ),
       ],
@@ -104,19 +138,20 @@ class ShopReceiptPreview extends StatelessWidget {
 }
 
 class _ReceiptRule extends StatelessWidget {
-  const _ReceiptRule();
+  final Color color;
+
+  const _ReceiptRule({required this.color});
 
   @override
   Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.outlineVariant;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final count = (constraints.maxWidth / 10).floor();
+        final count = (constraints.maxWidth / 9).floor();
         return Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             for (var i = 0; i < count; i++)
-              SizedBox(width: 5, child: Divider(color: color)),
+              SizedBox(width: 4, child: Divider(color: color)),
           ],
         );
       },

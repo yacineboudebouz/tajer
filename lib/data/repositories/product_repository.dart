@@ -18,6 +18,55 @@ class ProductRepository {
     ProductSortType sortType = ProductSortType.recentlyAdded,
   }) async {
     final db = await _databaseHelper.database;
+    final (where, arguments) = _whereClause(
+      searchQuery: searchQuery,
+      categoryId: categoryId,
+      favoritesOnly: favoritesOnly,
+    );
+
+    final rows = await db.query(
+      'products',
+      where: where,
+      whereArgs: arguments,
+      orderBy: _orderBy(sortType),
+      limit: limit + 1,
+      offset: offset,
+    );
+    final hasMore = rows.length > limit;
+    final pageRows = hasMore ? rows.take(limit) : rows;
+    return PageResult(
+      items: pageRows.map(Product.fromJson).toList(),
+      hasMore: hasMore,
+    );
+  }
+
+  /// Total number of products matching the same filters as [fetchProducts],
+  /// for labels like "All (6)".
+  Future<int> countProducts({
+    String searchQuery = '',
+    String? categoryId,
+    bool favoritesOnly = false,
+  }) async {
+    final db = await _databaseHelper.database;
+    final (where, arguments) = _whereClause(
+      searchQuery: searchQuery,
+      categoryId: categoryId,
+      favoritesOnly: favoritesOnly,
+    );
+    final rows = await db.rawQuery(
+      where == null
+          ? 'SELECT COUNT(*) AS c FROM products'
+          : 'SELECT COUNT(*) AS c FROM products WHERE $where',
+      arguments,
+    );
+    return (rows.first['c'] as num).toInt();
+  }
+
+  (String?, List<Object?>) _whereClause({
+    required String searchQuery,
+    String? categoryId,
+    required bool favoritesOnly,
+  }) {
     final clauses = <String>[];
     final arguments = <Object?>[];
     final normalizedQuery = searchQuery.trim().toLowerCase();
@@ -35,20 +84,7 @@ class ProductRepository {
     }
     if (favoritesOnly) clauses.add('isFavorite = 1');
 
-    final rows = await db.query(
-      'products',
-      where: clauses.isEmpty ? null : clauses.join(' AND '),
-      whereArgs: arguments,
-      orderBy: _orderBy(sortType),
-      limit: limit + 1,
-      offset: offset,
-    );
-    final hasMore = rows.length > limit;
-    final pageRows = hasMore ? rows.take(limit) : rows;
-    return PageResult(
-      items: pageRows.map(Product.fromJson).toList(),
-      hasMore: hasMore,
-    );
+    return (clauses.isEmpty ? null : clauses.join(' AND '), arguments);
   }
 
   Future<Product?> findByBarcode(String barcode) async {

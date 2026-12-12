@@ -55,25 +55,43 @@ class _FavoriteButtonState extends State<FavoriteButton>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
     final color = widget.isFavorite
         ? AppColors.favorite
-        : theme.colorScheme.onSurfaceVariant;
+        : (dark ? AppColors.warmMutedDark : AppColors.warmMuted);
+    final bg = widget.isFavorite
+        ? (dark ? AppColors.favoriteBgDark : AppColors.favoriteBg)
+        : (dark ? AppColors.paperCardDark : AppColors.paperCard);
+    final borderColor = widget.isFavorite
+        ? Colors.transparent
+        : (dark ? AppColors.paperBorderDark : AppColors.paperBorder);
 
     return ScaleTransition(
       scale: _scale,
-      child: IconButton(
-        icon: AnimatedSwitcher(
-          duration: AppDurations.fast,
-          transitionBuilder: (child, animation) =>
-              ScaleTransition(scale: animation, child: child),
-          child: Icon(
-            AppIcons.favorite,
-            color: color,
-            key: ValueKey(widget.isFavorite),
-          ),
+      child: Container(
+        width: 34,
+        height: 34,
+        decoration: BoxDecoration(
+          color: bg,
+          shape: BoxShape.circle,
+          border: Border.all(color: borderColor),
         ),
-        onPressed: widget.onTap,
+        child: IconButton(
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+          icon: AnimatedSwitcher(
+            duration: AppDurations.fast,
+            transitionBuilder: (child, animation) =>
+                ScaleTransition(scale: animation, child: child),
+            child: Icon(
+              AppIcons.favorite,
+              size: 16,
+              color: color,
+              key: ValueKey(widget.isFavorite),
+            ),
+          ),
+          onPressed: widget.onTap,
+        ),
       ),
     );
   }

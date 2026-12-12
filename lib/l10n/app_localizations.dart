@@ -1557,6 +1557,294 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Couldn\'t add that item. Try again.'**
   String get scanFailed;
+
+  /// No description provided for @shiftOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift Open'**
+  String get shiftOpen;
+
+  /// No description provided for @salesCompletedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{No sales completed} =1{1 sale completed} other{{count} sales completed}}'**
+  String salesCompletedCount(num count);
+
+  /// No description provided for @avgBasket.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg basket {amount}'**
+  String avgBasket(String amount);
+
+  /// No description provided for @openRegister.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Register'**
+  String get openRegister;
+
+  /// No description provided for @vsYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'{delta}% vs yesterday'**
+  String vsYesterday(String delta);
+
+  /// No description provided for @activeDaysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 active day} other{{count} active days}}'**
+  String activeDaysCount(num count);
+
+  /// No description provided for @counterTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Counter tools'**
+  String get counterTools;
+
+  /// No description provided for @posRegisterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'POS Register'**
+  String get posRegisterTitle;
+
+  /// No description provided for @posRegisterSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan & ring up'**
+  String get posRegisterSubtitle;
+
+  /// No description provided for @addProductSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'New SKU & stock'**
+  String get addProductSubtitle;
+
+  /// No description provided for @categoriesAislesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 active aisle} other{{count} active aisles}}'**
+  String categoriesAislesCount(num count);
+
+  /// No description provided for @backupSavedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved {time}'**
+  String backupSavedAt(String time);
+
+  /// No description provided for @backupNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Not backed up yet'**
+  String get backupNever;
+
+  /// No description provided for @recentSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent sales'**
+  String get recentSales;
+
+  /// No description provided for @viewAll.
+  ///
+  /// In en, this message translates to:
+  /// **'View all'**
+  String get viewAll;
+
+  /// No description provided for @posReadyToScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready to scan'**
+  String get posReadyToScan;
+
+  /// No description provided for @addScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Add scan'**
+  String get addScan;
+
+  /// No description provided for @inventory.
+  ///
+  /// In en, this message translates to:
+  /// **'Inventory'**
+  String get inventory;
+
+  /// No description provided for @allShort.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allShort;
+
+  /// No description provided for @searchNameOrBarcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Search name or barcode...'**
+  String get searchNameOrBarcode;
+
+  /// No description provided for @inStockCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 in stock} other{{count} in stock}}'**
+  String inStockCount(num count);
+
+  /// No description provided for @initialStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Initial stock'**
+  String get initialStock;
+
+  /// No description provided for @notesOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes (optional)'**
+  String get notesOptional;
+
+  /// No description provided for @notesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier, shelf aisle, or pack size...'**
+  String get notesHint;
+
+  /// No description provided for @saveProduct.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Product'**
+  String get saveProduct;
+
+  /// No description provided for @ledger.
+  ///
+  /// In en, this message translates to:
+  /// **'Ledger'**
+  String get ledger;
+
+  /// No description provided for @searchSaleOrItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Search sale # or item...'**
+  String get searchSaleOrItem;
+
+  /// No description provided for @saleStatusCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get saleStatusCompleted;
+
+  /// No description provided for @saleStatusRefunded.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get saleStatusRefunded;
+
+  /// No description provided for @saleStatusCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancelled'**
+  String get saleStatusCancelled;
+
+  /// No description provided for @salesTodayCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 sale today} other{{count} sales today}}'**
+  String salesTodayCount(num count);
+
+  /// No description provided for @vsSevenDayAvg.
+  ///
+  /// In en, this message translates to:
+  /// **'{delta}% vs 7-day avg'**
+  String vsSevenDayAvg(String delta);
+
+  /// No description provided for @weeklyRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly revenue'**
+  String get weeklyRevenue;
+
+  /// No description provided for @monthlyRevenue.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly revenue'**
+  String get monthlyRevenue;
+
+  /// No description provided for @peakDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Peak day: {day}'**
+  String peakDay(String day);
+
+  /// No description provided for @aislesCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 aisle} other{{count} aisles}}'**
+  String aislesCount(num count);
+
+  /// No description provided for @productsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 product} other{{count} products}}'**
+  String productsCount(num count);
+
+  /// No description provided for @newCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'New Category'**
+  String get newCategory;
+
+  /// No description provided for @preferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferences'**
+  String get preferences;
+
+  /// No description provided for @securityAndBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Security & backup'**
+  String get securityAndBackup;
+
+  /// No description provided for @pinLockSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Require 4-digit PIN on launch'**
+  String get pinLockSubtitle;
+
+  /// No description provided for @lastSavedTodayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last saved today at {time}'**
+  String lastSavedTodayAt(String time);
+
+  /// No description provided for @lastSavedOnAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last saved {date}'**
+  String lastSavedOnAt(String date);
+
+  /// No description provided for @totalAmountDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Total amount due'**
+  String get totalAmountDue;
+
+  /// No description provided for @cashReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash received'**
+  String get cashReceived;
+
+  /// No description provided for @changeToReturn.
+  ///
+  /// In en, this message translates to:
+  /// **'Change to Return'**
+  String get changeToReturn;
+
+  /// No description provided for @paymentSuccessful.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment successful'**
+  String get paymentSuccessful;
+
+  /// No description provided for @newSale.
+  ///
+  /// In en, this message translates to:
+  /// **'New Sale'**
+  String get newSale;
 }
 
 class _AppLocalizationsDelegate

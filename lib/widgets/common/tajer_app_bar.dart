@@ -37,6 +37,9 @@ class TajerAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: actions,
       bottom: bottom,
       titleSpacing: titleSpacing,
+      // TajerAppBar alone decides the leading widget. Without this the inner
+      // AppBar would imply its own back button whenever leading is null.
+      automaticallyImplyLeading: false,
       leading: leading ?? (showBack ? const AppBackButton() : null),
     );
   }

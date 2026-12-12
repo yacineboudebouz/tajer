@@ -764,4 +764,219 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get scanFailed => 'Couldn\'t add that item. Try again.';
+
+  @override
+  String get shiftOpen => 'Shift Open';
+
+  @override
+  String salesCompletedCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sales completed',
+      one: '1 sale completed',
+      zero: 'No sales completed',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String avgBasket(String amount) {
+    return 'Avg basket $amount';
+  }
+
+  @override
+  String get openRegister => 'Open Register';
+
+  @override
+  String vsYesterday(String delta) {
+    return '$delta% vs yesterday';
+  }
+
+  @override
+  String activeDaysCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active days',
+      one: '1 active day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get counterTools => 'Counter tools';
+
+  @override
+  String get posRegisterTitle => 'POS Register';
+
+  @override
+  String get posRegisterSubtitle => 'Scan & ring up';
+
+  @override
+  String get addProductSubtitle => 'New SKU & stock';
+
+  @override
+  String categoriesAislesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count active aisles',
+      one: '1 active aisle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String backupSavedAt(String time) {
+    return 'Saved $time';
+  }
+
+  @override
+  String get backupNever => 'Not backed up yet';
+
+  @override
+  String get recentSales => 'Recent sales';
+
+  @override
+  String get viewAll => 'View all';
+
+  @override
+  String get posReadyToScan => 'Ready to scan';
+
+  @override
+  String get addScan => 'Add scan';
+
+  @override
+  String get inventory => 'Inventory';
+
+  @override
+  String get allShort => 'All';
+
+  @override
+  String get searchNameOrBarcode => 'Search name or barcode...';
+
+  @override
+  String inStockCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count in stock',
+      one: '1 in stock',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get initialStock => 'Initial stock';
+
+  @override
+  String get notesOptional => 'Notes (optional)';
+
+  @override
+  String get notesHint => 'Supplier, shelf aisle, or pack size...';
+
+  @override
+  String get saveProduct => 'Save Product';
+
+  @override
+  String get ledger => 'Ledger';
+
+  @override
+  String get searchSaleOrItem => 'Search sale # or item...';
+
+  @override
+  String get saleStatusCompleted => 'Completed';
+
+  @override
+  String get saleStatusRefunded => 'Refunded';
+
+  @override
+  String get saleStatusCancelled => 'Cancelled';
+
+  @override
+  String salesTodayCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sales today',
+      one: '1 sale today',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String vsSevenDayAvg(String delta) {
+    return '$delta% vs 7-day avg';
+  }
+
+  @override
+  String get weeklyRevenue => 'Weekly revenue';
+
+  @override
+  String get monthlyRevenue => 'Monthly revenue';
+
+  @override
+  String peakDay(String day) {
+    return 'Peak day: $day';
+  }
+
+  @override
+  String aislesCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count aisles',
+      one: '1 aisle',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String productsCount(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count products',
+      one: '1 product',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get newCategory => 'New Category';
+
+  @override
+  String get preferences => 'Preferences';
+
+  @override
+  String get securityAndBackup => 'Security & backup';
+
+  @override
+  String get pinLockSubtitle => 'Require 4-digit PIN on launch';
+
+  @override
+  String lastSavedTodayAt(String time) {
+    return 'Last saved today at $time';
+  }
+
+  @override
+  String lastSavedOnAt(String date) {
+    return 'Last saved $date';
+  }
+
+  @override
+  String get totalAmountDue => 'Total amount due';
+
+  @override
+  String get cashReceived => 'Cash received';
+
+  @override
+  String get changeToReturn => 'Change to Return';
+
+  @override
+  String get paymentSuccessful => 'Payment successful';
+
+  @override
+  String get newSale => 'New Sale';
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
 import '../../core/utils/animation_utils.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -21,8 +22,6 @@ class _SplashScreenState extends State<SplashScreen>
 
   late final Animation<double> _logoScale;
   late final Animation<double> _logoFade;
-  late final Animation<Offset> _titleSlide;
-  late final Animation<double> _titleFade;
   late final Animation<double> _taglineFade;
 
   @override
@@ -42,19 +41,6 @@ class _SplashScreenState extends State<SplashScreen>
       CurvedAnimation(
         parent: _intro,
         curve: const Interval(0.0, 0.4, curve: Curves.easeOut),
-      ),
-    );
-    _titleSlide = Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero)
-        .animate(
-          CurvedAnimation(
-            parent: _intro,
-            curve: const Interval(0.45, 0.7, curve: Curves.easeOutCubic),
-          ),
-        );
-    _titleFade = Tween<double>(begin: 0, end: 1).animate(
-      CurvedAnimation(
-        parent: _intro,
-        curve: const Interval(0.45, 0.65, curve: Curves.easeOut),
       ),
     );
     _taglineFade = Tween<double>(begin: 0, end: 1).animate(
@@ -96,27 +82,13 @@ class _SplashScreenState extends State<SplashScreen>
                       scale: _logoScale.value,
                       opacity: _logoFade.value,
                     ),
-                    const SizedBox(height: 28),
-                    SlideTransition(
-                      position: _titleSlide,
-                      child: FadeTransition(
-                        opacity: _titleFade,
-                        child: Text(
-                          l10n.appTitle,
-                          style: theme.textTheme.headlineMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            letterSpacing: 0.5,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 20),
                     FadeTransition(
                       opacity: _taglineFade,
                       child: Text(
                         l10n.splashTagline,
                         style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
+                          color: AppColors.warmMuted,
                         ),
                       ),
                     ),
@@ -133,8 +105,10 @@ class _SplashScreenState extends State<SplashScreen>
   }
 }
 
-/// Fixed brand wash. No drifting: a background that moves while nothing is
-/// loading is decoration pretending to be progress.
+/// Fixed brand wash matching the logo artwork's own cream background, so
+/// the lockup blends seamlessly in light and dark mode alike. No drifting:
+/// a background that moves while nothing is loading is decoration
+/// pretending to be progress.
 class _SplashBackground extends StatelessWidget {
   final Widget child;
 
@@ -142,17 +116,12 @@ class _SplashBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: AlignmentDirectional.topCenter,
           end: AlignmentDirectional.bottomCenter,
-          colors: [
-            scheme.surface,
-            scheme.primaryContainer.withValues(alpha: 0.35),
-          ],
+          colors: [Color(0xFFFAF7F1), Color(0xFFF1EEE5)],
         ),
       ),
       child: child,
@@ -174,9 +143,8 @@ class _LogoMark extends StatelessWidget {
       child: Transform.scale(
         scale: scale,
         child: Image.asset(
-          'tajer.png',
-          width: 132,
-          height: 132,
+          'assets/logo/tajer_lockup.png',
+          width: 210,
           fit: BoxFit.contain,
         ),
       ),
@@ -190,16 +158,14 @@ class _LoadingLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-
-    return SizedBox(
+    return const SizedBox(
       width: 96,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(2),
+        borderRadius: BorderRadius.all(Radius.circular(2)),
         child: LinearProgressIndicator(
           minHeight: 2,
-          backgroundColor: scheme.primaryContainer.withValues(alpha: 0.5),
-          color: scheme.primary,
+          backgroundColor: AppColors.paperBorder,
+          color: AppColors.ink,
         ),
       ),
     );

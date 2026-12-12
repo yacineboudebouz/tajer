@@ -56,10 +56,10 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "tajer.png"
+  image_path: "assets/logo/app_icon.png"
   remove_alpha_ios: true
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "tajer.png"
+  adaptive_icon_background: "#F7F6F1"
+  adaptive_icon_foreground: "assets/logo/app_icon_foreground.png"
   min_sdk_version_android: 21
 
 flutter:
@@ -69,7 +69,7 @@ flutter:
   assets:
     - assets/beep.mp3
     - assets/fonts/
-    - tajer.png
+    - assets/logo/tajer_lockup.png
 
   fonts:
     - family: ProzaLibre
@@ -117,3 +117,21 @@ flutter:
           weight: 800
         - asset: assets/fonts/Cairo/static/Cairo-Black.ttf
           weight: 900
+    - family: PlayfairDisplay
+      fonts:
+        - asset: assets/fonts/PlayfairDisplay/PlayfairDisplay-500.ttf
+          weight: 500
+        - asset: assets/fonts/PlayfairDisplay/PlayfairDisplay-600.ttf
+          weight: 600
+        - asset: assets/fonts/PlayfairDisplay/PlayfairDisplay-700.ttf
+          weight: 700
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter/Inter-600.ttf
+          weight: 600
+        - asset: assets/fonts/Inter/Inter-700.ttf
+          weight: 700

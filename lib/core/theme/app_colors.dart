@@ -16,7 +16,7 @@ class AppColors {
 
   /// Favourite heart. A named token so the one red in a green app stays
   /// deliberate instead of a literal sprinkled in a widget.
-  static const Color favorite = Color(0xFFE53935);
+  static const Color favorite = Color(0xFFA85B4A);
 
   static const Color lightSecondary = Color(0xFF00796B);
   static const Color lightOnSecondary = Colors.white;
@@ -54,6 +54,33 @@ class AppColors {
 
   static const Color darkError = Color(0xFFEF5350);
   static const Color darkOnError = Color(0xFF212121);
+
+  // ---- Warm editorial palette (redesigned dashboard) ----
+  static const Color paper = Color(0xFFFAF7F1);
+  static const Color paperCard = Color(0xFFFFFCF7);
+  static const Color paperBorder = Color(0xFFECE4D6);
+  static const Color ink = Color(0xFF1D1A16);
+  static const Color warmMuted = Color(0xFF8B8578);
+  static const Color deltaGreen = Color(0xFF5E8F5A);
+  static const Color chipMint = Color(0xFFDFEFE3);
+  static const Color chipPeach = Color(0xFFF7E4D2);
+  static const Color chipAmber = Color(0xFFF8EDD3);
+  static const Color chipGray = Color(0xFFE9E6DF);
+  static const Color navPill = Color(0xFFD9EDDD);
+  static const Color navPillDark = Color(0xFF2C3E33);
+  static const Color stepperTrack = Color(0xFFF1EEE7);
+  static const Color stepperTrackDark = Color(0xFF2A2621);
+  static const Color favoriteBg = Color(0xFFF9E8DD);
+  static const Color favoriteBgDark = Color(0xFF3E2F28);
+  static const Color shimmerBase = Color(0xFFECE7DB);
+  static const Color shimmerHighlight = Color(0xFFFAF6EE);
+  static const Color shimmerBaseDark = Color(0xFF2C2823);
+  static const Color shimmerHighlightDark = Color(0xFF38332C);
+  static const Color paperDark = Color(0xFF171512);
+  static const Color paperCardDark = Color(0xFF201D19);
+  static const Color paperBorderDark = Color(0xFF37322B);
+  static const Color inkDark = Color(0xFFF2EDE3);
+  static const Color warmMutedDark = Color(0xFFA79F92);
 
   static const Color success = Color(0xFF4CAF50);
   static const Color warning = Color(0xFFFFC107);

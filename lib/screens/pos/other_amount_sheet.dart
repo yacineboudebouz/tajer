@@ -2,19 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/constants/app_constants.dart';
+import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_icons.dart';
 import '../../data/models/cart_item.dart';
 import '../../l10n/app_localizations.dart';
 import '../../providers/cart_provider.dart';
 import '../../providers/settings_provider.dart';
+import '../../widgets/common/paper_header.dart';
 import 'other_amount_keypad.dart';
 
 Future<void> showOtherAmountSheet(BuildContext context) {
+  final paper = PaperPalette.of(context);
+
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
+    backgroundColor: paper.card,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+    ),
     builder: (_) => const OtherAmountSheet(),
   );
 }
@@ -27,38 +35,34 @@ class OtherAmountButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = Theme.of(context).colorScheme;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final bg = dark ? AppColors.navPillDark : AppColors.navPill;
+    final fg = dark ? AppColors.inkDark : AppColors.ink;
+    final isAr = Localizations.localeOf(context).languageCode == 'ar';
 
     return Material(
-      color: colors.primaryContainer,
-      elevation: 4,
-      shadowColor: Colors.black38,
-      borderRadius: BorderRadius.circular(16),
+      color: bg,
+      borderRadius: BorderRadius.circular(999),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onPressed,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  AppIcons.otherAmount,
-                  size: 22,
-                  color: colors.onPrimaryContainer,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(AppIcons.calculator, size: 16, color: fg),
+              const SizedBox(width: 7),
+              Text(
+                l10n.other,
+                style: TextStyle(
+                  fontFamily: isAr ? 'Cairo' : 'Inter',
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: fg,
                 ),
-                const SizedBox(width: 8),
-                Text(
-                  l10n.other,
-                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                    color: colors.onPrimaryContainer,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
@@ -114,8 +118,10 @@ class _OtherAmountSheetState extends State<OtherAmountSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final paper = PaperPalette.of(context);
     final formatCurrency = context.read<SettingsProvider>().formatCurrency;
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+    final canAdd = _amount > 0 && !_isAdding;
 
     return Padding(
       padding: EdgeInsets.fromLTRB(20, 0, 20, 16 + bottomInset),
@@ -124,11 +130,12 @@ class _OtherAmountSheetState extends State<OtherAmountSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const _SheetHeading(),
+            _SheetHeading(paper: paper),
             const SizedBox(height: 16),
-            const _EnteredAmounts(),
+            _EnteredAmounts(paper: paper),
             const SizedBox(height: 16),
             _AmountDisplay(
+              paper: paper,
               amount: _amount,
               formattedAmount: formatCurrency(_amount),
               onClear: _clear,
@@ -136,22 +143,59 @@ class _OtherAmountSheetState extends State<OtherAmountSheet> {
             const SizedBox(height: 12),
             OtherAmountKeypad(onDigit: _enterDigits, onBackspace: _backspace),
             const SizedBox(height: 16),
-            FilledButton.icon(
-              onPressed: _amount > 0 && !_isAdding ? _addAmount : null,
-              icon: _isAdding
-                  ? const SizedBox.square(
-                      dimension: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(AppIcons.add),
-              label: Text(
-                _amount > 0
-                    ? '${l10n.addAmount} · ${formatCurrency(_amount)}'
-                    : l10n.addAmount,
+            Material(
+              color: canAdd ? paper.ink : paper.ink.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(999),
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: canAdd ? _addAmount : null,
+                child: SizedBox(
+                  height: 52,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (_isAdding)
+                        SizedBox.square(
+                          dimension: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: paper.bg,
+                          ),
+                        )
+                      else
+                        Icon(
+                          AppIcons.add,
+                          size: 17,
+                          color: canAdd ? paper.bg : paper.muted,
+                        ),
+                      const SizedBox(width: 8),
+                      Text(
+                        _amount > 0
+                            ? '${l10n.addAmount} · ${formatCurrency(_amount)}'
+                            : l10n.addAmount,
+                        style: paperBodyStyle(
+                          context,
+                          size: 15,
+                          weight: FontWeight.w600,
+                          color: canAdd ? paper.bg : paper.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 8),
             TextButton(
+              style: TextButton.styleFrom(
+                foregroundColor: paper.ink,
+                textStyle: paperBodyStyle(
+                  context,
+                  size: 15,
+                  weight: FontWeight.w600,
+                  color: paper.ink,
+                ),
+              ),
               onPressed: () => Navigator.pop(context),
               child: Text(l10n.doneAdding),
             ),
@@ -163,12 +207,14 @@ class _OtherAmountSheetState extends State<OtherAmountSheet> {
 }
 
 class _SheetHeading extends StatelessWidget {
-  const _SheetHeading();
+  final PaperPalette paper;
+
+  const _SheetHeading({required this.paper});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,12 +223,13 @@ class _SheetHeading extends StatelessWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: theme.colorScheme.secondaryContainer,
+            color: dark ? AppColors.navPillDark : AppColors.navPill,
             borderRadius: BorderRadius.circular(14),
           ),
           child: Icon(
             AppIcons.calculator,
-            color: theme.colorScheme.onSecondaryContainer,
+            size: 20,
+            color: dark ? AppColors.inkDark : AppColors.ink,
           ),
         ),
         const SizedBox(width: 12),
@@ -190,12 +237,23 @@ class _SheetHeading extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(l10n.otherAmountTitle, style: theme.textTheme.titleLarge),
+              Text(
+                l10n.otherAmountTitle,
+                style: paperDisplayStyle(
+                  context,
+                  size: 21,
+                  weight: FontWeight.w600,
+                  color: paper.ink,
+                ),
+              ),
               const SizedBox(height: 2),
               Text(
                 l10n.otherAmountDescription,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                style: paperBodyStyle(
+                  context,
+                  size: 13,
+                  weight: FontWeight.w400,
+                  color: paper.muted,
                 ),
               ),
             ],
@@ -207,12 +265,13 @@ class _SheetHeading extends StatelessWidget {
 }
 
 class _EnteredAmounts extends StatelessWidget {
-  const _EnteredAmounts();
+  final PaperPalette paper;
+
+  const _EnteredAmounts({required this.paper});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
     final formatCurrency = context.read<SettingsProvider>().formatCurrency;
 
     return Consumer<CartProvider>(
@@ -229,9 +288,10 @@ class _EnteredAmounts extends StatelessWidget {
           (sum, item) => sum + item.subtotal,
         );
         return Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: theme.colorScheme.surfaceContainerHighest,
+            color: paper.bg,
+            border: Border.all(color: paper.border),
             borderRadius: BorderRadius.circular(14),
           ),
           child: Column(
@@ -242,27 +302,78 @@ class _EnteredAmounts extends StatelessWidget {
                   Expanded(
                     child: Text(
                       l10n.enteredAmounts,
-                      style: theme.textTheme.labelLarge,
+                      style: paperBodyStyle(
+                        context,
+                        size: 13.5,
+                        weight: FontWeight.w600,
+                        color: paper.ink,
+                      ),
                     ),
                   ),
                   Text(
                     formatCurrency(total),
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
+                    style:
+                        paperBodyStyle(
+                          context,
+                          size: 14,
+                          weight: FontWeight.w600,
+                          color: paper.ink,
+                        ).copyWith(
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 10),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
                   for (final entry in entries)
-                    InputChip(
-                      label: Text(formatCurrency(entry.unitPrice)),
-                      onDeleted: () => provider.removeItem(entry.id),
-                      deleteIcon: const Icon(AppIcons.close, size: 17),
+                    Container(
+                      padding: const EdgeInsetsDirectional.fromSTEB(
+                        12,
+                        6,
+                        8,
+                        6,
+                      ),
+                      decoration: BoxDecoration(
+                        color: paper.card,
+                        border: Border.all(color: paper.border),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            formatCurrency(entry.unitPrice),
+                            style:
+                                paperBodyStyle(
+                                  context,
+                                  size: 13,
+                                  weight: FontWeight.w500,
+                                  color: paper.ink,
+                                ).copyWith(
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
+                          ),
+                          const SizedBox(width: 4),
+                          GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => provider.removeItem(entry.id),
+                            child: Padding(
+                              padding: const EdgeInsets.all(2),
+                              child: Icon(
+                                AppIcons.close,
+                                size: 14,
+                                color: paper.muted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                 ],
               ),
@@ -275,11 +386,13 @@ class _EnteredAmounts extends StatelessWidget {
 }
 
 class _AmountDisplay extends StatelessWidget {
+  final PaperPalette paper;
   final double amount;
   final String formattedAmount;
   final VoidCallback onClear;
 
   const _AmountDisplay({
+    required this.paper,
     required this.amount,
     required this.formattedAmount,
     required this.onClear,
@@ -288,13 +401,13 @@ class _AmountDisplay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
 
     return Container(
       constraints: const BoxConstraints(minHeight: 88),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        border: Border.all(color: theme.colorScheme.outlineVariant),
+        color: paper.bg,
+        border: Border.all(color: paper.border),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -305,21 +418,26 @@ class _AmountDisplay extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(
-                  l10n.amount,
-                  style: theme.textTheme.labelMedium?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
+                  paperSmallCaps(context, l10n.amount),
+                  style: paperBodyStyle(
+                    context,
+                    size: 11,
+                    weight: FontWeight.w600,
+                    color: paper.muted,
+                    letterSpacing: paperCapsSpacing(context),
                   ),
                 ),
+                const SizedBox(height: 4),
                 FittedBox(
                   fit: BoxFit.scaleDown,
                   alignment: AlignmentDirectional.centerStart,
                   child: Text(
                     formattedAmount,
-                    style: theme.textTheme.headlineLarge?.copyWith(
-                      color: amount > 0
-                          ? theme.colorScheme.primary
-                          : theme.colorScheme.onSurfaceVariant,
-                      fontWeight: FontWeight.w800,
+                    style: paperDisplayStyle(
+                      context,
+                      size: 32,
+                      weight: FontWeight.w600,
+                      color: amount > 0 ? paper.ink : paper.muted,
                     ),
                   ),
                 ),
@@ -328,7 +446,8 @@ class _AmountDisplay extends StatelessWidget {
           ),
           IconButton(
             onPressed: amount > 0 ? onClear : null,
-            icon: const Icon(AppIcons.close),
+            icon: const Icon(AppIcons.close, size: 20),
+            color: paper.muted,
             tooltip: l10n.clear,
           ),
         ],
